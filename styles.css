@@ -887,6 +887,8 @@ h1 {
 
 .about-card,
 .skill-card {
+  position: relative;
+  overflow: hidden;
   padding: 28px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
@@ -896,10 +898,13 @@ h1 {
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 8px 26px rgba(0, 0, 0, 0.35);
 }
 
-.about-card.is-visible:hover,
-.skill-card.is-visible:hover,
-.project-card.is-visible:hover,
-.devsecops-card.is-visible:hover {
+.about-card > *,
+.skill-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+.about-card.is-visible:hover {
   transform: perspective(950px) translateY(-6px) scale(1.015);
   border-color: rgba(84, 200, 255, 0.45);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.32), 0 14px 36px rgba(8, 13, 27, 0.7), 0 0 22px rgba(84, 200, 255, 0.16);
@@ -2292,289 +2297,612 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
 }
 
 /* ==========================================
-   APPLE-STYLE STICKY HORIZONTAL PROJECTS STAGE
+   LIVE ANIMATED CARD BACKGROUNDS (AURORA + TELEMETRY)
    ========================================== */
-.projects-bg-stack,
-.projects-counter-pill,
-.projects-stage-hud {
-  display: none;
+@keyframes cardAuroraDrift {
+  0% {
+    transform: translate3d(-8%, -6%, 0) scale(1);
+    opacity: 0.48;
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.12);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(-8%, -6%, 0) scale(1);
+    opacity: 0.48;
+  }
 }
 
-@media (min-width: 901px) {
-  .projects.section {
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    position: relative;
-    height: 430vh;
-    overflow: visible;
-    --project-accent: #54c8ff;
-  }
+@keyframes scanSweep {
+  0% { transform: translateY(-100%); opacity: 0; }
+  20% { opacity: 0.7; }
+  80% { opacity: 0.7; }
+  100% { transform: translateY(320%); opacity: 0; }
+}
 
-  .projects-sticky-stage {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    width: 100%;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+@keyframes eqPulse {
+  0%, 100% { transform: scaleY(0.28); opacity: 0.45; }
+  50% { transform: scaleY(1); opacity: 0.9; }
+}
 
-  .projects-bg-stack {
-    display: block;
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-  }
+@keyframes gridDrift {
+  0% { background-position: 0 0; }
+  100% { background-position: 36px 36px; }
+}
 
-  .projects-bg-layer {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    will-change: opacity;
-    transition: opacity 0.2s linear;
-  }
+@keyframes metricPulse {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
 
-  .projects-bg-layer[data-project-bg="0"] {
-    background:
-      radial-gradient(60% 55% at 18% 20%, rgba(84, 200, 255, 0.14), transparent 70%),
-      radial-gradient(50% 50% at 85% 82%, rgba(167, 139, 250, 0.1), transparent 70%);
-    opacity: 1;
-  }
+/* Live drifting radial aura inside showcase & about cards */
+.about-card::before,
+.devsecops-card::before,
+.skill-card::before,
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 22% 24%, rgba(84, 200, 255, 0.16), transparent 46%),
+    radial-gradient(circle at 80% 76%, rgba(167, 139, 250, 0.14), transparent 48%);
+  animation: cardAuroraDrift 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
 
-  .projects-bg-layer[data-project-bg="1"] {
-    background:
-      radial-gradient(60% 55% at 22% 24%, rgba(167, 139, 250, 0.15), transparent 70%),
-      radial-gradient(50% 50% at 80% 78%, rgba(84, 200, 255, 0.1), transparent 70%);
-  }
+.devsecops-card:nth-child(even)::before,
+.skill-card:nth-child(even)::before,
+.project-card:nth-child(even)::before {
+  animation-delay: -5.5s;
+  background:
+    radial-gradient(circle at 78% 22%, rgba(87, 230, 165, 0.15), transparent 46%),
+    radial-gradient(circle at 24% 78%, rgba(84, 200, 255, 0.14), transparent 48%);
+}
 
-  .projects-bg-layer[data-project-bg="2"] {
-    background:
-      radial-gradient(60% 55% at 20% 20%, rgba(87, 230, 165, 0.14), transparent 70%),
-      radial-gradient(50% 50% at 82% 80%, rgba(84, 200, 255, 0.1), transparent 70%);
-  }
+/* Bespoke animated background visuals inside Project cards */
+.card-ambient-visual {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  opacity: 0.45;
+  mask-image: linear-gradient(90deg, transparent 22%, rgba(0,0,0,0.85) 75%, #000 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 22%, rgba(0,0,0,0.85) 75%, #000 100%);
+}
 
-  .projects-bg-layer[data-project-bg="3"] {
-    background:
-      radial-gradient(60% 55% at 18% 22%, rgba(255, 159, 10, 0.13), transparent 70%),
-      radial-gradient(50% 50% at 84% 80%, rgba(167, 139, 250, 0.1), transparent 70%);
-  }
+/* Project 01: Security scan beam + subtle cyber grid */
+.ambient-scanner .ambient-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(84, 200, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(84, 200, 255, 0.1) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
 
-  .projects-bg-layer[data-project-bg="4"] {
-    background:
-      radial-gradient(60% 55% at 22% 22%, rgba(56, 189, 248, 0.15), transparent 70%),
-      radial-gradient(50% 50% at 80% 82%, rgba(87, 230, 165, 0.1), transparent 70%);
-  }
+.ambient-scanner .ambient-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 46px;
+  background: linear-gradient(180deg, transparent, rgba(84, 200, 255, 0.28), transparent);
+  border-bottom: 1.5px solid rgba(84, 200, 255, 0.55);
+  animation: scanSweep 4.2s ease-in-out infinite;
+}
 
-  .projects-stage-inner {
-    position: relative;
-    z-index: 2;
-    width: min(1140px, 88%);
-    height: min(740px, calc(100vh - 80px));
-    margin-top: 52px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 18px;
-  }
+/* Project 02: Orbital Kubernetes cluster rings */
+.ambient-orbits {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 40px;
+}
 
-  .projects-stage-header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-  }
+.ambient-ring {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(167, 139, 250, 0.42);
+  animation: spin 24s linear infinite;
+}
 
-  .projects-stage-header .section-heading {
-    margin-bottom: 0;
-  }
+.ambient-ring::before {
+  content: "";
+  position: absolute;
+  inset: 28px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(84, 200, 255, 0.35);
+  border-top-color: rgba(84, 200, 255, 0.85);
+  animation: spin 12s linear infinite reverse;
+}
 
-  .projects-stage-header h2 {
-    margin-bottom: 6px;
-  }
+/* Project 03: AI neural telemetry waveform */
+.ambient-wave {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 28px 46px;
+}
 
-  .projects-counter-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 18px;
-    border-radius: 999px;
-    background: rgba(14, 22, 44, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 8px 24px rgba(0, 0, 0, 0.35);
-    font-family: 'Fira Code', ui-monospace, monospace;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #ffffff;
-    white-space: nowrap;
-  }
+.ambient-wave span {
+  width: 6px;
+  height: 92px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(87, 230, 165, 0.85), rgba(84, 200, 255, 0.12));
+  transform-origin: bottom center;
+  animation: eqPulse 2.2s ease-in-out infinite;
+}
 
-  .projects-counter-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--project-accent, var(--blue));
-    box-shadow: 0 0 12px var(--project-accent, var(--blue));
-    transition: background-color 0.25s ease, box-shadow 0.25s ease;
-  }
+.ambient-wave span:nth-child(2) { animation-delay: 0.25s; height: 120px; }
+.ambient-wave span:nth-child(3) { animation-delay: 0.5s; height: 74px; }
+.ambient-wave span:nth-child(4) { animation-delay: 0.75s; height: 136px; }
+.ambient-wave span:nth-child(5) { animation-delay: 1s; height: 96px; }
+.ambient-wave span:nth-child(6) { animation-delay: 1.25s; height: 64px; }
+.ambient-wave span:nth-child(7) { animation-delay: 1.5s; height: 112px; }
 
-  .projects-list {
-    position: relative;
-    display: block;
-    flex: 1;
-    min-height: 290px;
-    max-height: 390px;
-    width: 100%;
-  }
+/* Project 04: Drifting Terraform IaC blueprint mesh */
+.ambient-blueprint {
+  background-image:
+    linear-gradient(rgba(255, 159, 10, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 159, 10, 0.13) 1px, transparent 1px);
+  background-size: 36px 36px;
+  animation: gridDrift 8s linear infinite;
+}
 
-  .projects .project-card,
-  .projects .project-card.card-reveal {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: 78px 1fr 44px;
-    align-items: center;
-    gap: 28px;
-    padding: 36px 40px;
-    border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background:
-      linear-gradient(145deg, rgba(16, 26, 52, 0.84), rgba(10, 16, 34, 0.72));
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.22),
-      0 24px 60px rgba(0, 0, 0, 0.5);
-    filter: none;
-    transition: border-color 0.28s ease, box-shadow 0.28s ease;
-    will-change: transform, opacity;
-  }
+/* Project 05: Live Prometheus observability metric bars */
+.ambient-metrics {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 24px 42px;
+}
 
-  .projects .project-card.is-active-slide {
-    border-color: color-mix(in srgb, var(--project-accent, #54c8ff) 48%, rgba(255, 255, 255, 0.18));
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.26),
-      0 24px 60px rgba(0, 0, 0, 0.55),
-      0 0 42px color-mix(in srgb, var(--project-accent, #54c8ff) 16%, transparent);
-  }
+.ambient-metrics span {
+  width: 14px;
+  height: 110px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.75), rgba(87, 230, 165, 0.15));
+  transform-origin: bottom center;
+  animation: metricPulse 2.8s ease-in-out infinite;
+}
 
-  .projects .project-number {
-    font-size: 2.3rem;
-    font-weight: 850;
-    font-family: 'Fira Code', ui-monospace, monospace;
-    color: var(--project-accent, var(--blue));
-    opacity: 0.9;
-    line-height: 1;
-    transition: color 0.25s ease;
-  }
+.ambient-metrics span:nth-child(2) { animation-delay: 0.4s; height: 75px; }
+.ambient-metrics span:nth-child(3) { animation-delay: 0.8s; height: 135px; }
+.ambient-metrics span:nth-child(4) { animation-delay: 1.2s; height: 92px; }
+.ambient-metrics span:nth-child(5) { animation-delay: 1.6s; height: 120px; }
 
-  .projects .project-content h3 {
-    font-size: clamp(1.35rem, 1.9vw, 1.65rem);
-    margin-bottom: 12px;
-  }
+/* ==========================================
+   UNIFIED APPLE-STYLE STICKY HORIZONTAL STAGE
+   (DESKTOP + MOBILE RESPONSIVE)
+   ========================================== */
+.apple-h-section {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  overflow: visible;
+  --stage-accent: #54c8ff;
+}
 
-  .projects .project-content p {
-    font-size: 1rem;
-    line-height: 1.65;
-    max-width: 780px;
-  }
+#devsecops.apple-h-section {
+  height: 390vh;
+}
 
-  .projects .project-arrow {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: var(--project-accent, var(--blue));
-    transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
-  }
+#skills.apple-h-section {
+  height: 245vh;
+}
 
-  .projects .project-card:hover .project-arrow {
-    transform: translate(3px, -3px) scale(1.06);
-    background: rgba(84, 200, 255, 0.16);
-    border-color: rgba(84, 200, 255, 0.5);
-  }
+#projects.apple-h-section {
+  height: 360vh;
+}
 
-  .projects-stage-hud {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 12px 18px;
-    border-radius: 999px;
-    background: rgba(14, 22, 44, 0.65);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
-  }
+.apple-sticky-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-  .projects-hud-dots {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+.apple-bg-stack {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
 
-  .project-jump-dot {
-    appearance: none;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--muted);
-    font-family: 'Fira Code', ui-monospace, monospace;
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 5px 11px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  }
+.apple-bg-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.2s linear;
+}
 
-  .project-jump-dot:hover {
-    color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.35);
-    background: rgba(255, 255, 255, 0.12);
-  }
+.apple-bg-layer[data-stage-bg="0"] {
+  background:
+    radial-gradient(60% 55% at 18% 20%, rgba(84, 200, 255, 0.14), transparent 70%),
+    radial-gradient(50% 50% at 85% 82%, rgba(167, 139, 250, 0.1), transparent 70%);
+  opacity: 1;
+}
 
-  .project-jump-dot.is-active {
-    color: #060a14;
-    background: var(--project-accent, var(--blue));
-    border-color: transparent;
-    box-shadow: 0 0 16px color-mix(in srgb, var(--project-accent, #54c8ff) 60%, transparent);
-  }
+.apple-bg-layer[data-stage-bg="1"] {
+  background:
+    radial-gradient(60% 55% at 22% 24%, rgba(167, 139, 250, 0.15), transparent 70%),
+    radial-gradient(50% 50% at 80% 78%, rgba(84, 200, 255, 0.1), transparent 70%);
+}
 
-  .projects-progress-track {
-    flex: 1;
-    height: 4px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    overflow: hidden;
-  }
+.apple-bg-layer[data-stage-bg="2"] {
+  background:
+    radial-gradient(60% 55% at 20% 20%, rgba(87, 230, 165, 0.14), transparent 70%),
+    radial-gradient(50% 50% at 82% 80%, rgba(84, 200, 255, 0.1), transparent 70%);
+}
 
-  .projects-progress-fill {
-    width: 100%;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, var(--blue), var(--project-accent, var(--purple)), var(--emerald));
-    transform-origin: left center;
-    transform: scaleX(0);
-    will-change: transform;
-  }
+.apple-bg-layer[data-stage-bg="3"] {
+  background:
+    radial-gradient(60% 55% at 18% 22%, rgba(255, 159, 10, 0.13), transparent 70%),
+    radial-gradient(50% 50% at 84% 80%, rgba(167, 139, 250, 0.1), transparent 70%);
+}
 
-  .projects-scroll-hint {
-    font-family: 'Fira Code', ui-monospace, monospace;
-    font-size: 0.72rem;
-    color: var(--muted);
-    letter-spacing: 0.5px;
-    white-space: nowrap;
-  }
+.apple-bg-layer[data-stage-bg="4"] {
+  background:
+    radial-gradient(60% 55% at 22% 22%, rgba(56, 189, 248, 0.15), transparent 70%),
+    radial-gradient(50% 50% at 80% 82%, rgba(87, 230, 165, 0.1), transparent 70%);
+}
+
+.apple-bg-layer[data-stage-bg="5"] {
+  background:
+    radial-gradient(60% 55% at 20% 24%, rgba(255, 114, 133, 0.14), transparent 70%),
+    radial-gradient(50% 50% at 82% 78%, rgba(167, 139, 250, 0.1), transparent 70%);
+}
+
+.apple-stage-inner {
+  position: relative;
+  z-index: 2;
+  width: min(1140px, 88%);
+  height: min(720px, calc(100vh - 82px));
+  margin-top: 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.apple-stage-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.apple-stage-header .section-heading {
+  margin-bottom: 0;
+}
+
+.apple-stage-header h2 {
+  margin-bottom: 6px;
+}
+
+.apple-counter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(14, 22, 44, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-family: 'Fira Code', ui-monospace, monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.apple-counter-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--stage-accent, var(--blue));
+  box-shadow: 0 0 12px var(--stage-accent, var(--blue));
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.apple-stage-viewport {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-height: 260px;
+  max-height: 390px;
+  width: 100%;
+}
+
+#devsecops .apple-stage-viewport,
+#skills .apple-stage-viewport {
+  max-height: 340px;
+}
+
+.apple-h-section .apple-slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  will-change: transform, opacity;
+  filter: none;
+  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+/* Paired 2-by-2 slides for Toolkit on Desktop */
+.skill-pair-slide {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  height: 100%;
+  align-items: stretch;
+}
+
+.skill-pair-slide .skill-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 32px;
+  border-radius: 22px;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.skill-pair-slide .skill-card:hover {
+  border-color: color-mix(in srgb, var(--stage-accent, #54c8ff) 52%, rgba(255, 255, 255, 0.18));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    0 18px 44px rgba(0, 0, 0, 0.5),
+    0 0 32px color-mix(in srgb, var(--stage-accent, #54c8ff) 16%, transparent);
+}
+
+.apple-h-section .devsecops-card.apple-slide {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 44px;
+  border-radius: 24px;
+}
+
+.apple-h-section .devsecops-card.apple-slide h3 {
+  font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+  margin: 4px 0 12px;
+}
+
+.apple-h-section .devsecops-card.apple-slide p {
+  font-size: 1.02rem;
+  line-height: 1.65;
+  max-width: 760px;
+}
+
+.apple-h-section .project-card.apple-slide {
+  display: grid;
+  grid-template-columns: 78px 1fr 44px;
+  align-items: center;
+  gap: 28px;
+  padding: 34px 40px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: linear-gradient(145deg, rgba(16, 26, 52, 0.84), rgba(10, 16, 34, 0.72));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.apple-h-section .apple-slide.is-active-slide {
+  border-color: color-mix(in srgb, var(--stage-accent, #54c8ff) 48%, rgba(255, 255, 255, 0.18));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.26),
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    0 0 42px color-mix(in srgb, var(--stage-accent, #54c8ff) 16%, transparent);
+}
+
+.apple-h-section .project-number {
+  font-size: 2.3rem;
+  font-weight: 850;
+  font-family: 'Fira Code', ui-monospace, monospace;
+  color: var(--stage-accent, var(--blue));
+  opacity: 0.92;
+  line-height: 1;
+  transition: color 0.25s ease;
+}
+
+.apple-h-section .project-content h3 {
+  font-size: clamp(1.3rem, 1.85vw, 1.6rem);
+  margin-bottom: 10px;
+}
+
+.apple-h-section .project-content p {
+  font-size: 0.98rem;
+  line-height: 1.62;
+  max-width: 760px;
+}
+
+.apple-h-section .project-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--stage-accent, var(--blue));
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.apple-h-section .project-card:hover .project-arrow {
+  transform: translate(3px, -3px) scale(1.06);
+  background: rgba(84, 200, 255, 0.16);
+  border-color: rgba(84, 200, 255, 0.5);
+}
+
+.apple-stage-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: rgba(14, 22, 44, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
+}
+
+.apple-hud-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.apple-jump-dot {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  font-family: 'Fira Code', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.apple-jump-dot:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.apple-jump-dot.is-active {
+  color: #060a14;
+  background: var(--stage-accent, var(--blue));
+  border-color: transparent;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--stage-accent, #54c8ff) 60%, transparent);
+}
+
+.apple-progress-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.apple-progress-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--blue), var(--stage-accent, var(--purple)), var(--emerald));
+  transform-origin: left center;
+  transform: scaleX(0.05);
+  will-change: transform;
+}
+
+.apple-scroll-hint {
+  font-family: 'Fira Code', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+/* ==========================================
+   BACK-TO-TOP CIRCULAR SCROLL PROGRESS BUTTON
+   ========================================== */
+.back-to-top-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(12, 20, 40, 0.78);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 8px 26px rgba(0, 0, 0, 0.48);
+  color: #ffffff;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 9995;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px) scale(0.88);
+  transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.back-to-top-btn.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.back-to-top-btn:hover {
+  border-color: rgba(84, 200, 255, 0.55);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.32), 0 10px 30px rgba(84, 200, 255, 0.26);
+  transform: translateY(-2px) scale(1.04);
+}
+
+.back-to-top-ring {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.back-to-top-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 2.5;
+}
+
+.back-to-top-progress {
+  fill: none;
+  stroke: url(#backTopRingGrad);
+  stroke-width: 2.75;
+  stroke-linecap: round;
+}
+
+.back-to-top-arrow {
+  position: relative;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  color: var(--blue);
+  pointer-events: none;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease;
+}
+
+.back-to-top-btn:hover .back-to-top-arrow {
+  transform: translateY(-2px);
+  color: #ffffff;
 }
 
 @media (max-width: 900px) {
@@ -2585,6 +2913,158 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
   .marquee-group {
     gap: 18px;
     padding-right: 18px;
+  }
+
+  /* Responsive Mobile Apple Horizontal Stages */
+  #devsecops.apple-h-section {
+    height: 330svh;
+  }
+
+  #skills.apple-h-section {
+    height: 330svh;
+  }
+
+  #projects.apple-h-section {
+    height: 300svh;
+  }
+
+  .apple-stage-inner {
+    width: 100%;
+    height: 100dvh;
+    margin-top: 0;
+    padding: 62px 62px 16px 14px;
+    gap: 10px;
+  }
+
+  .apple-stage-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .apple-stage-header h2 {
+    font-size: clamp(1.38rem, 5.8vw, 1.85rem);
+    margin-bottom: 2px;
+  }
+
+  /* Hide verbose stage subtitle on mobile so cards have generous vertical room with zero clipping */
+  .apple-stage-header .section-description {
+    display: none;
+  }
+
+  .apple-counter-pill {
+    padding: 5px 12px;
+    font-size: 0.74rem;
+  }
+
+  .apple-stage-viewport,
+  #devsecops .apple-stage-viewport,
+  #skills .apple-stage-viewport {
+    min-height: 260px;
+    max-height: none;
+    overflow: hidden;
+    border-radius: 18px;
+  }
+
+  /* Unwrap paired groups on mobile so all 6 tools slide cleanly 1-by-1 */
+  .skill-pair-slide {
+    display: contents;
+  }
+
+  .skill-pair-slide .skill-card,
+  .apple-h-section .devsecops-card.apple-slide,
+  .apple-h-section .project-card.apple-slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 20px 18px;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .skill-pair-slide .skill-card > *:first-child,
+  .apple-h-section .devsecops-card.apple-slide > *:first-child {
+    margin-top: auto;
+  }
+
+  .skill-pair-slide .skill-card > *:last-child,
+  .apple-h-section .devsecops-card.apple-slide > *:last-child {
+    margin-bottom: auto;
+  }
+
+  .apple-h-section .project-card.apple-slide {
+    justify-content: center;
+    padding: 18px 16px;
+  }
+
+  .apple-h-section .project-number {
+    font-size: 1.3rem;
+    padding-right: 42px;
+  }
+
+  .apple-h-section .project-content h3,
+  .apple-h-section .devsecops-card.apple-slide h3,
+  .skill-pair-slide .skill-card h3 {
+    font-size: 1.04rem;
+    line-height: 1.28;
+    margin-bottom: 6px;
+  }
+
+  .apple-h-section .project-content p,
+  .apple-h-section .devsecops-card.apple-slide p,
+  .skill-pair-slide .skill-card p {
+    font-size: 0.82rem;
+    line-height: 1.46;
+  }
+
+  .apple-h-section .tags {
+    margin-top: 8px;
+    gap: 5px;
+  }
+
+  .apple-h-section .tags span {
+    padding: 3px 7px;
+    font-size: 0.66rem;
+  }
+
+  .apple-h-section .project-arrow {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    font-size: 0.95rem;
+  }
+
+  .apple-stage-hud {
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 16px;
+  }
+
+  .apple-hud-dots {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .apple-jump-dot {
+    padding: 4px 7px;
+    font-size: 0.66rem;
+  }
+
+  .apple-scroll-hint {
+    display: none;
+  }
+
+  .back-to-top-btn {
+    right: 12px;
+    bottom: 16px;
+    width: 42px;
+    height: 42px;
   }
 }
 

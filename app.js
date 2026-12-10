@@ -7,8 +7,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollObserver();
   initMasterUnifiedNavigator();
   initVelocityMarquee();
-  initDevSecOpsSpotlight();
-  initProjectsHorizontalShowcase();
+  initCardSpotlight();
+  initAllAppleHorizontalStages();
+  initBackToTopRing();
   initPipelineConsole();
   initMacTerminal();
   initVisitorAnalytics();
@@ -203,10 +204,9 @@ function initIntroSplash() {
 }
 
 function initScrollObserver() {
-  const isDesktopHorizontal = window.innerWidth > 900;
   const revealEls = Array.from(document.querySelectorAll('.section-reveal, .card-reveal, .scroll-reveal')).filter((el) => {
-    // On desktop, horizontal scroll engine owns transform/opacity of .project-card slides
-    if (isDesktopHorizontal && el.classList.contains('project-card')) return false;
+    // Horizontal sticky stage engines control transform/opacity of cards inside .apple-stage-viewport
+    if (el.closest('.apple-stage-viewport')) return false;
     return true;
   });
   if (!revealEls.length) return;
@@ -1135,13 +1135,22 @@ function initMasterUnifiedNavigator() {
     }
 
     const navHeight = document.querySelector('.navbar')?.offsetHeight || 70;
-    const isDesktopPinnedProjects = (secId === 'projects' && window.innerWidth > 900);
-    const offsetDelta = isDesktopPinnedProjects ? 0 : (navHeight - 8);
+    const isPinnedAppleStage = targetSec.classList.contains('apple-h-section');
+    const offsetDelta = isPinnedAppleStage ? 0 : (navHeight - 8);
     const targetOffset = Math.max(0, targetSec.getBoundingClientRect().top + window.pageYOffset - offsetDelta);
     smoothScrollTo(targetOffset, 750, () => {
       isNavClicking = false;
     });
   }
+
+  window.__scrollToY = (targetY, duration = 600) => {
+    smoothScrollTo(targetY, duration);
+  };
+
+  window.__scrollToTopSmooth = () => {
+    syncAllNavigators('home', true);
+    jumpToSection('home');
+  };
 
   // 6. Header Links: Click Handlers (Glides cleanly from current active link to clicked link)
   headerLinks.forEach((link) => {
@@ -1348,10 +1357,10 @@ function initVelocityMarquee() {
 }
 
 // ==========================================
-// 8. CURSOR-TRACKING SPOTLIGHT (DEVSECOPS CARDS)
+// 8. CURSOR-TRACKING SPOTLIGHT (SHOWCASE CARDS)
 // ==========================================
-function initDevSecOpsSpotlight() {
-  const cards = document.querySelectorAll('.devsecops-card[data-fx-spot]');
+function initCardSpotlight() {
+  const cards = document.querySelectorAll('[data-fx-spot]');
   if (!cards.length) return;
 
   cards.forEach((card) => {
@@ -1371,44 +1380,44 @@ function initDevSecOpsSpotlight() {
 }
 
 // ==========================================
-// 9. APPLE-STYLE STICKY HORIZONTAL PROJECTS STAGE
+// 9. UNIFIED APPLE-STYLE STICKY HORIZONTAL ENGINE
+//    Drives #devsecops, #skills (2x2 desktop / 1x1 mobile), and #projects
 // ==========================================
-function initProjectsHorizontalShowcase() {
-  const section = document.getElementById('projects');
+function createAppleHorizontalStage(config) {
+  const section = document.getElementById(config.id);
   if (!section) return;
 
-  const cards = Array.from(section.querySelectorAll('.project-card'));
-  const bgLayers = Array.from(section.querySelectorAll('[data-project-bg]'));
-  const jumpDots = Array.from(section.querySelectorAll('.project-jump-dot'));
-  const counterText = document.getElementById('projectsCounterText');
-  const progressFill = document.getElementById('projectsProgressFill');
+  const bgLayers = Array.from(section.querySelectorAll('[data-stage-bg]'));
+  const jumpDots = Array.from(section.querySelectorAll('.apple-jump-dot'));
+  const counterText = section.querySelector('.apple-counter-text');
+  const progressFill = section.querySelector('.apple-progress-fill');
 
-  if (!cards.length) return;
-
-  const ACCENTS = ['#54c8ff', '#a78bfa', '#57e6a5', '#ff9f0a', '#38bdf8'];
-  const total = cards.length;
+  const accents = config.accents || ['#54c8ff', '#a78bfa', '#57e6a5', '#ff9f0a', '#38bdf8', '#ff7285'];
   let currentProgress = 0;
   let targetProgress = 0;
   let rafId = null;
-  let lastActiveIdx = -1;
+  let lastActiveKey = '';
 
-  function isDesktopMode() {
-    return window.innerWidth > 900;
+  function getActiveConfig() {
+    const isMobile = window.innerWidth <= 900;
+    const selector = (isMobile && config.mobileSlideSelector)
+      ? config.mobileSlideSelector
+      : config.desktopSlideSelector;
+    const slides = Array.from(section.querySelectorAll(selector));
+    const isPairedDesktop = Boolean(!isMobile && config.pairedDesktop);
+    return { isMobile, slides, isPairedDesktop };
   }
 
-  function resetMobileStyles() {
-    cards.forEach((card) => {
-      card.style.transform = '';
-      card.style.opacity = '';
-      card.style.zIndex = '';
-      card.style.pointerEvents = '';
-      card.classList.remove('is-active-slide');
-      card.classList.add('is-visible', 'reveal-done');
+  function clearUnusedSlideStyles(allSelectors) {
+    allSelectors.forEach((sel) => {
+      section.querySelectorAll(sel).forEach((el) => {
+        el.style.transform = '';
+        el.style.opacity = '';
+        el.style.zIndex = '';
+        el.style.pointerEvents = '';
+        el.classList.remove('is-active-slide');
+      });
     });
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
   }
 
   function easeInOutCubic(t) {
@@ -1416,16 +1425,20 @@ function initProjectsHorizontalShowcase() {
   }
 
   function renderProgress(p) {
+    const { isMobile, slides, isPairedDesktop } = getActiveConfig();
+    const total = slides.length;
+    if (total < 2) return;
+
     const pos = Math.max(0, Math.min(total - 1, p * (total - 1)));
     const slotIndex = Math.min(total - 2, Math.floor(pos));
     const localT = pos - slotIndex;
-    const holdRatio = 0.44;
+    const holdRatio = isMobile ? 0.24 : 0.42;
     const rawTransition = localT <= holdRatio ? 0 : (localT - holdRatio) / (1 - holdRatio);
     const eased = easeInOutCubic(Math.min(1, Math.max(0, rawTransition)));
 
     const activeIdx = eased >= 0.5 ? slotIndex + 1 : slotIndex;
 
-    cards.forEach((card, i) => {
+    slides.forEach((slide, i) => {
       let x = 0;
       let op = 0;
       let sc = 0.94;
@@ -1452,11 +1465,11 @@ function initProjectsHorizontalShowcase() {
         op = 0;
       }
 
-      card.style.transform = `translate3d(${x.toFixed(2)}%, 0, 0) scale(${sc.toFixed(4)})`;
-      card.style.opacity = op.toFixed(3);
-      card.style.zIndex = String(z);
-      card.style.pointerEvents = pe;
-      card.classList.toggle('is-active-slide', i === activeIdx);
+      slide.style.transform = `translate3d(${x.toFixed(2)}%, 0, 0) scale(${sc.toFixed(4)})`;
+      slide.style.opacity = op.toFixed(3);
+      slide.style.zIndex = String(z);
+      slide.style.pointerEvents = pe;
+      slide.classList.toggle('is-active-slide', i === activeIdx);
     });
 
     bgLayers.forEach((bg, i) => {
@@ -1467,27 +1480,35 @@ function initProjectsHorizontalShowcase() {
     });
 
     if (progressFill) {
-      progressFill.style.transform = `scaleX(${Math.max(0.04, p).toFixed(4)})`;
+      progressFill.style.transform = `scaleX(${Math.max(0.05, p).toFixed(4)})`;
     }
 
-    if (activeIdx !== lastActiveIdx) {
-      lastActiveIdx = activeIdx;
-      const accent = ACCENTS[activeIdx % ACCENTS.length];
-      section.style.setProperty('--project-accent', accent);
+    const activeKey = `${activeIdx}-${isPairedDesktop ? 'pair' : 'single'}`;
+    if (activeKey !== lastActiveKey) {
+      lastActiveKey = activeKey;
+      const accent = accents[activeIdx % accents.length];
+      section.style.setProperty('--stage-accent', accent);
+
       if (counterText) {
-        counterText.textContent = `0${activeIdx + 1} / 0${total}`;
+        if (isPairedDesktop) {
+          const startNum = activeIdx * 2 + 1;
+          const endNum = Math.min(6, startNum + 1);
+          counterText.textContent = `0${startNum}–0${endNum} / 06`;
+        } else {
+          counterText.textContent = `0${activeIdx + 1} / 0${total}`;
+        }
       }
+
       jumpDots.forEach((dot, idx) => {
-        dot.classList.toggle('is-active', idx === activeIdx);
+        const isDotActive = isPairedDesktop
+          ? (Math.floor(idx / 2) === activeIdx)
+          : (idx === activeIdx);
+        dot.classList.toggle('is-active', isDotActive);
       });
     }
   }
 
   function updateTargetFromScroll() {
-    if (!isDesktopMode()) {
-      resetMobileStyles();
-      return;
-    }
     const rect = section.getBoundingClientRect();
     const scrollRange = Math.max(1, section.offsetHeight - window.innerHeight);
     targetProgress = Math.max(0, Math.min(1, -rect.top / scrollRange));
@@ -1497,10 +1518,6 @@ function initProjectsHorizontalShowcase() {
   }
 
   function animateLoop() {
-    if (!isDesktopMode()) {
-      resetMobileStyles();
-      return;
-    }
     const diff = targetProgress - currentProgress;
     if (Math.abs(diff) > 0.0005) {
       currentProgress += diff * 0.16;
@@ -1514,34 +1531,111 @@ function initProjectsHorizontalShowcase() {
   }
 
   jumpDots.forEach((dot, idx) => {
-    dot.addEventListener('click', () => {
-      if (!isDesktopMode()) return;
+    dot.addEventListener('click', (e) => {
+      e.preventDefault();
+      const { isMobile, slides, isPairedDesktop } = getActiveConfig();
+      const total = slides.length;
+      const targetSlideIdx = isPairedDesktop ? Math.floor(idx / 2) : idx;
+
       const sectionTop = section.getBoundingClientRect().top + window.pageYOffset;
       const scrollRange = Math.max(1, section.offsetHeight - window.innerHeight);
+      const holdNudge = isMobile ? 0.04 : 0.1;
       let fraction = 0;
-      if (idx === total - 1) {
+      if (targetSlideIdx >= total - 1) {
         fraction = 1;
-      } else if (idx > 0) {
-        fraction = (idx + 0.14) / (total - 1);
+      } else if (targetSlideIdx > 0) {
+        fraction = (targetSlideIdx + holdNudge) / (total - 1);
       }
-      const targetY = sectionTop + scrollRange * Math.min(1, Math.max(0, fraction));
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      const targetY = Math.round(sectionTop + scrollRange * Math.min(1, Math.max(0, fraction)));
+      if (typeof window.__scrollToY === 'function') {
+        window.__scrollToY(targetY, 550);
+      } else {
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      }
     });
   });
 
+  let wasMobile = window.innerWidth <= 900;
   window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
   window.addEventListener('resize', () => {
-    if (isDesktopMode()) {
-      updateTargetFromScroll();
-      renderProgress(currentProgress);
+    const nowMobile = window.innerWidth <= 900;
+    if (nowMobile !== wasMobile && config.mobileSlideSelector) {
+      clearUnusedSlideStyles([config.desktopSlideSelector, config.mobileSlideSelector]);
+      wasMobile = nowMobile;
+      lastActiveKey = '';
+    }
+    updateTargetFromScroll();
+    renderProgress(currentProgress);
+  });
+
+  updateTargetFromScroll();
+  currentProgress = targetProgress;
+  renderProgress(currentProgress);
+}
+
+function initAllAppleHorizontalStages() {
+  createAppleHorizontalStage({
+    id: 'devsecops',
+    desktopSlideSelector: '.devsecops-card',
+    accents: ['#ff7285', '#54c8ff', '#a78bfa', '#38bdf8', '#57e6a5', '#c084fc']
+  });
+
+  createAppleHorizontalStage({
+    id: 'skills',
+    desktopSlideSelector: '.skill-pair-slide',
+    mobileSlideSelector: '.skill-card',
+    pairedDesktop: true,
+    accents: ['#54c8ff', '#a78bfa', '#57e6a5', '#38bdf8', '#ff9f0a', '#ff7285']
+  });
+
+  createAppleHorizontalStage({
+    id: 'projects',
+    desktopSlideSelector: '.project-card',
+    accents: ['#54c8ff', '#a78bfa', '#57e6a5', '#ff9f0a', '#38bdf8']
+  });
+}
+
+// ==========================================
+// 10. BACK-TO-TOP CIRCULAR SCROLL PROGRESS BUTTON
+// ==========================================
+function initBackToTopRing() {
+  const btn = document.getElementById('backToTopBtn');
+  const ringCircle = document.getElementById('backToTopCircle');
+  if (!btn || !ringCircle) return;
+
+  const radius = parseFloat(ringCircle.getAttribute('r') || '21');
+  const circumference = 2 * Math.PI * radius;
+  ringCircle.style.strokeDasharray = `${circumference}`;
+  ringCircle.style.strokeDashoffset = `${circumference}`;
+
+  let rafPending = false;
+
+  function syncRing() {
+    rafPending = false;
+    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
+
+    ringCircle.style.strokeDashoffset = (circumference * (1 - progress)).toFixed(2);
+    btn.classList.toggle('is-visible', scrollY > 160);
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!rafPending) {
+      rafPending = true;
+      requestAnimationFrame(syncRing);
+    }
+  }, { passive: true });
+
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof window.__scrollToTopSmooth === 'function') {
+      window.__scrollToTopSmooth();
     } else {
-      resetMobileStyles();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   });
 
-  if (isDesktopMode()) {
-    updateTargetFromScroll();
-    currentProgress = targetProgress;
-    renderProgress(currentProgress);
-  }
+  syncRing();
 }
