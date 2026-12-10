@@ -6,6 +6,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initIntroSplash();
   initScrollObserver();
   initMasterUnifiedNavigator();
+  initVelocityMarquee();
+  initDevSecOpsSpotlight();
+  initProjectsHorizontalShowcase();
   initPipelineConsole();
   initMacTerminal();
   initVisitorAnalytics();
@@ -200,7 +203,12 @@ function initIntroSplash() {
 }
 
 function initScrollObserver() {
-  const revealEls = document.querySelectorAll('.section-reveal, .card-reveal, .scroll-reveal');
+  const isDesktopHorizontal = window.innerWidth > 900;
+  const revealEls = Array.from(document.querySelectorAll('.section-reveal, .card-reveal, .scroll-reveal')).filter((el) => {
+    // On desktop, horizontal scroll engine owns transform/opacity of .project-card slides
+    if (isDesktopHorizontal && el.classList.contains('project-card')) return false;
+    return true;
+  });
   if (!revealEls.length) return;
 
   if ('IntersectionObserver' in window) {
@@ -1127,7 +1135,9 @@ function initMasterUnifiedNavigator() {
     }
 
     const navHeight = document.querySelector('.navbar')?.offsetHeight || 70;
-    const targetOffset = Math.max(0, targetSec.getBoundingClientRect().top + window.pageYOffset - navHeight + 8);
+    const isDesktopPinnedProjects = (secId === 'projects' && window.innerWidth > 900);
+    const offsetDelta = isDesktopPinnedProjects ? 0 : (navHeight - 8);
+    const targetOffset = Math.max(0, targetSec.getBoundingClientRect().top + window.pageYOffset - offsetDelta);
     smoothScrollTo(targetOffset, 750, () => {
       isNavClicking = false;
     });
@@ -1266,4 +1276,272 @@ function initMasterUnifiedNavigator() {
     const activeSide = document.querySelector(`.side-nav-item[href="#${currentActiveSection}"]`);
     if (activeSide) moveSideSliderToItem(activeSide);
   });
+}
+
+// ==========================================
+// 7. VELOCITY-REACTIVE MULTI-CLOUD MARQUEE
+// ==========================================
+function initVelocityMarquee() {
+  const section = document.getElementById('tech-marquee');
+  if (!section) return;
+
+  const skewWrap = section.querySelector('.marquee-rows-skew');
+  const rows = Array.from(section.querySelectorAll('[data-marquee-row]'));
+  if (!rows.length) return;
+
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion) return;
+
+  const offsets = rows.map((_, idx) => (idx % 2 === 0 ? 0 : -50));
+  const baseSpeeds = rows.map((row) => parseFloat(row.getAttribute('data-speed') || '0.022'));
+  const dirs = rows.map((row) => parseFloat(row.getAttribute('data-dir') || '-1'));
+
+  let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
+  let velocityBoost = 0;
+  let targetSkew = 0;
+  let currentSkew = 0;
+  let lastTime = performance.now();
+  let isVisible = true;
+
+  if ('IntersectionObserver' in window) {
+    const obs = new IntersectionObserver((entries) => {
+      isVisible = entries[0]?.isIntersecting ?? true;
+    }, { threshold: 0 });
+    obs.observe(section);
+  }
+
+  window.addEventListener('scroll', () => {
+    const nowY = window.pageYOffset || document.documentElement.scrollTop;
+    const delta = nowY - lastScrollY;
+    lastScrollY = nowY;
+    velocityBoost = Math.min(3.8, velocityBoost + Math.abs(delta) * 0.045);
+    targetSkew = Math.max(-5.5, Math.min(5.5, -delta * 0.14));
+  }, { passive: true });
+
+  function tick(now) {
+    const dt = Math.min(48, now - lastTime);
+    lastTime = now;
+
+    if (isVisible) {
+      const speedMult = 1 + velocityBoost;
+      rows.forEach((row, idx) => {
+        offsets[idx] += dirs[idx] * baseSpeeds[idx] * speedMult * (dt / 16.67);
+        if (dirs[idx] < 0 && offsets[idx] <= -50) offsets[idx] += 50;
+        if (dirs[idx] > 0 && offsets[idx] >= 0) offsets[idx] -= 50;
+        row.style.transform = `translate3d(${offsets[idx].toFixed(3)}%, 0, 0)`;
+      });
+
+      currentSkew += (targetSkew - currentSkew) * 0.12;
+      if (skewWrap && Math.abs(currentSkew) > 0.01) {
+        skewWrap.style.transform = `skewX(${currentSkew.toFixed(2)}deg)`;
+      } else if (skewWrap) {
+        skewWrap.style.transform = '';
+      }
+    }
+
+    velocityBoost *= 0.92;
+    targetSkew *= 0.86;
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+// ==========================================
+// 8. CURSOR-TRACKING SPOTLIGHT (DEVSECOPS CARDS)
+// ==========================================
+function initDevSecOpsSpotlight() {
+  const cards = document.querySelectorAll('.devsecops-card[data-fx-spot]');
+  if (!cards.length) return;
+
+  cards.forEach((card) => {
+    let rafId = null;
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--fx-x', `${(clientX - rect.left).toFixed(1)}px`);
+        card.style.setProperty('--fx-y', `${(clientY - rect.top).toFixed(1)}px`);
+      });
+    }, { passive: true });
+  });
+}
+
+// ==========================================
+// 9. APPLE-STYLE STICKY HORIZONTAL PROJECTS STAGE
+// ==========================================
+function initProjectsHorizontalShowcase() {
+  const section = document.getElementById('projects');
+  if (!section) return;
+
+  const cards = Array.from(section.querySelectorAll('.project-card'));
+  const bgLayers = Array.from(section.querySelectorAll('[data-project-bg]'));
+  const jumpDots = Array.from(section.querySelectorAll('.project-jump-dot'));
+  const counterText = document.getElementById('projectsCounterText');
+  const progressFill = document.getElementById('projectsProgressFill');
+
+  if (!cards.length) return;
+
+  const ACCENTS = ['#54c8ff', '#a78bfa', '#57e6a5', '#ff9f0a', '#38bdf8'];
+  const total = cards.length;
+  let currentProgress = 0;
+  let targetProgress = 0;
+  let rafId = null;
+  let lastActiveIdx = -1;
+
+  function isDesktopMode() {
+    return window.innerWidth > 900;
+  }
+
+  function resetMobileStyles() {
+    cards.forEach((card) => {
+      card.style.transform = '';
+      card.style.opacity = '';
+      card.style.zIndex = '';
+      card.style.pointerEvents = '';
+      card.classList.remove('is-active-slide');
+      card.classList.add('is-visible', 'reveal-done');
+    });
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function renderProgress(p) {
+    const pos = Math.max(0, Math.min(total - 1, p * (total - 1)));
+    const slotIndex = Math.min(total - 2, Math.floor(pos));
+    const localT = pos - slotIndex;
+    const holdRatio = 0.44;
+    const rawTransition = localT <= holdRatio ? 0 : (localT - holdRatio) / (1 - holdRatio);
+    const eased = easeInOutCubic(Math.min(1, Math.max(0, rawTransition)));
+
+    const activeIdx = eased >= 0.5 ? slotIndex + 1 : slotIndex;
+
+    cards.forEach((card, i) => {
+      let x = 0;
+      let op = 0;
+      let sc = 0.94;
+      let z = 1;
+      let pe = 'none';
+
+      if (i < slotIndex) {
+        x = -104;
+        op = 0;
+      } else if (i === slotIndex) {
+        x = -104 * eased;
+        op = 1 - eased;
+        sc = 1 - 0.06 * eased;
+        z = eased < 0.5 ? 4 : 3;
+        pe = eased < 0.5 ? 'auto' : 'none';
+      } else if (i === slotIndex + 1) {
+        x = 104 * (1 - eased);
+        op = eased;
+        sc = 0.94 + 0.06 * eased;
+        z = eased >= 0.5 ? 4 : 3;
+        pe = eased >= 0.5 ? 'auto' : 'none';
+      } else {
+        x = 104;
+        op = 0;
+      }
+
+      card.style.transform = `translate3d(${x.toFixed(2)}%, 0, 0) scale(${sc.toFixed(4)})`;
+      card.style.opacity = op.toFixed(3);
+      card.style.zIndex = String(z);
+      card.style.pointerEvents = pe;
+      card.classList.toggle('is-active-slide', i === activeIdx);
+    });
+
+    bgLayers.forEach((bg, i) => {
+      let bgOp = 0;
+      if (i === slotIndex) bgOp = 1 - eased;
+      else if (i === slotIndex + 1) bgOp = eased;
+      bg.style.opacity = bgOp.toFixed(3);
+    });
+
+    if (progressFill) {
+      progressFill.style.transform = `scaleX(${Math.max(0.04, p).toFixed(4)})`;
+    }
+
+    if (activeIdx !== lastActiveIdx) {
+      lastActiveIdx = activeIdx;
+      const accent = ACCENTS[activeIdx % ACCENTS.length];
+      section.style.setProperty('--project-accent', accent);
+      if (counterText) {
+        counterText.textContent = `0${activeIdx + 1} / 0${total}`;
+      }
+      jumpDots.forEach((dot, idx) => {
+        dot.classList.toggle('is-active', idx === activeIdx);
+      });
+    }
+  }
+
+  function updateTargetFromScroll() {
+    if (!isDesktopMode()) {
+      resetMobileStyles();
+      return;
+    }
+    const rect = section.getBoundingClientRect();
+    const scrollRange = Math.max(1, section.offsetHeight - window.innerHeight);
+    targetProgress = Math.max(0, Math.min(1, -rect.top / scrollRange));
+    if (!rafId) {
+      rafId = requestAnimationFrame(animateLoop);
+    }
+  }
+
+  function animateLoop() {
+    if (!isDesktopMode()) {
+      resetMobileStyles();
+      return;
+    }
+    const diff = targetProgress - currentProgress;
+    if (Math.abs(diff) > 0.0005) {
+      currentProgress += diff * 0.16;
+      renderProgress(currentProgress);
+      rafId = requestAnimationFrame(animateLoop);
+    } else {
+      currentProgress = targetProgress;
+      renderProgress(currentProgress);
+      rafId = null;
+    }
+  }
+
+  jumpDots.forEach((dot, idx) => {
+    dot.addEventListener('click', () => {
+      if (!isDesktopMode()) return;
+      const sectionTop = section.getBoundingClientRect().top + window.pageYOffset;
+      const scrollRange = Math.max(1, section.offsetHeight - window.innerHeight);
+      let fraction = 0;
+      if (idx === total - 1) {
+        fraction = 1;
+      } else if (idx > 0) {
+        fraction = (idx + 0.14) / (total - 1);
+      }
+      const targetY = sectionTop + scrollRange * Math.min(1, Math.max(0, fraction));
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+    });
+  });
+
+  window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
+  window.addEventListener('resize', () => {
+    if (isDesktopMode()) {
+      updateTargetFromScroll();
+      renderProgress(currentProgress);
+    } else {
+      resetMobileStyles();
+    }
+  });
+
+  if (isDesktopMode()) {
+    updateTargetFromScroll();
+    currentProgress = targetProgress;
+    renderProgress(currentProgress);
+  }
 }
