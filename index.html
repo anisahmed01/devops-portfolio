@@ -2546,27 +2546,47 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
 }
 
 #devsecops.apple-h-section {
-  height: 390vh;
+  height: 460vh;
 }
 
 #skills.apple-h-section {
-  height: 245vh;
+  height: 290vh;
 }
 
 #projects.apple-h-section {
-  height: 360vh;
+  height: 410vh;
 }
 
 .apple-sticky-stage {
   position: sticky;
   top: 0;
   height: 100vh;
-  height: 100dvh;
   width: 100%;
+  padding: 76px 0 22px;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Performance: Only composite animations on the active card */
+.apple-h-section .apple-slide:not(.is-active-slide)::before,
+.apple-h-section .apple-slide:not(.is-active-slide) .card-ambient-visual,
+.apple-h-section .apple-slide:not(.is-active-slide) .card-ambient-visual * {
+  animation-play-state: paused !important;
+}
+
+/* Disable expensive stacked backdrop-filters inside sliding cards for buttery 60fps scroll */
+.apple-h-section .devsecops-card,
+.apple-h-section .skill-card,
+.apple-h-section .project-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: linear-gradient(145deg, rgba(16, 26, 52, 0.92), rgba(10, 16, 34, 0.88));
+}
+
+.experience.section {
+  padding-top: 110px;
 }
 
 .apple-bg-stack {
@@ -2625,12 +2645,13 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
   position: relative;
   z-index: 2;
   width: min(1140px, 88%);
-  height: min(720px, calc(100vh - 82px));
-  margin-top: 52px;
+  height: 100%;
+  max-height: 640px;
+  margin-top: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
 }
 
 .apple-stage-header {
@@ -2638,6 +2659,7 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
+  flex-shrink: 0;
 }
 
 .apple-stage-header .section-heading {
@@ -2645,7 +2667,13 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
 }
 
 .apple-stage-header h2 {
-  margin-bottom: 6px;
+  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+  margin-bottom: 4px;
+}
+
+.apple-stage-header .section-description {
+  font-size: 0.92rem;
+  margin-bottom: 0;
 }
 
 .apple-counter-pill {
@@ -2678,15 +2706,15 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
 .apple-stage-viewport {
   position: relative;
   display: block;
-  flex: 1;
-  min-height: 260px;
-  max-height: 390px;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 360px;
   width: 100%;
 }
 
 #devsecops .apple-stage-viewport,
 #skills .apple-stage-viewport {
-  max-height: 340px;
+  max-height: 330px;
 }
 
 .apple-h-section .apple-slide {
@@ -2695,28 +2723,30 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
   margin: 0;
   will-change: transform, opacity;
   filter: none;
-  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Paired 2-by-2 slides for Toolkit on Desktop */
-.skill-pair-slide {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
-  height: 100%;
-  align-items: stretch;
-}
+/* Paired 2-by-2 slides for Toolkit on Desktop ONLY */
+@media (min-width: 901px) {
+  .skill-pair-slide {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    height: 100%;
+    align-items: stretch;
+  }
 
-.skill-pair-slide .skill-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 32px;
-  border-radius: 22px;
-  opacity: 1 !important;
-  filter: none !important;
-  transform: none !important;
-  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+  .skill-pair-slide .skill-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 30px;
+    border-radius: 22px;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: border-color 0.28s ease, box-shadow 0.28s ease;
+  }
 }
 
 .skill-pair-slide .skill-card:hover {
@@ -2748,14 +2778,14 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
 
 .apple-h-section .project-card.apple-slide {
   display: grid;
-  grid-template-columns: 78px 1fr 44px;
+  grid-template-columns: 74px 1fr 44px;
   align-items: center;
-  gap: 28px;
-  padding: 34px 40px;
+  gap: 26px;
+  padding: 26px 34px;
   border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  background: linear-gradient(145deg, rgba(16, 26, 52, 0.84), rgba(10, 16, 34, 0.72));
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 24px 60px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(145deg, rgba(16, 26, 52, 0.92), rgba(10, 16, 34, 0.88));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 20px 50px rgba(0, 0, 0, 0.5);
 }
 
 .apple-h-section .apple-slide.is-active-slide {
@@ -2970,20 +3000,26 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
 
   /* Responsive Mobile Apple Horizontal Stages */
   #devsecops.apple-h-section {
-    height: 330svh;
+    height: 410vh;
   }
 
   #skills.apple-h-section {
-    height: 330svh;
+    height: 410vh;
   }
 
   #projects.apple-h-section {
-    height: 300svh;
+    height: 360vh;
+  }
+
+  .apple-sticky-stage {
+    padding: 0;
+    height: 100vh;
   }
 
   .apple-stage-inner {
     width: 100%;
-    height: 100dvh;
+    height: 100vh;
+    max-height: none;
     margin-top: 0;
     padding: 62px 62px 16px 14px;
     gap: 10px;
@@ -3121,7 +3157,7 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
   }
 }
 </style>
-  <link rel="stylesheet" href="styles.css?v=4.9.1">
+  <link rel="stylesheet" href="styles.css?v=5.0.0">
   <!-- Structured Data: Schema.org (Google Knowledge Graph & Rich Snippets) -->
   <script type="application/ld+json">
   {
@@ -3582,7 +3618,8 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
               <p class="eyebrow">03 / ZERO-TRUST SECURITY</p>
               <h2>Shift-left security <span class="gradient-text">matrix.</span></h2>
               <p class="section-description">
-                Integrating security into every stage of the pipeline to eliminate vulnerabilities before reaching production.
+                Integrating security into every stage of the pipeline to eliminate vulnerabilities before reaching
+                production.
               </p>
             </div>
 
@@ -3597,7 +3634,8 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
               <span class="security-badge badge-red">01 &bull; PRE-COMMIT</span>
               <h3>Gitleaks &amp; Git-Secrets</h3>
               <p>
-                Automated pre-commit hooks and CI scans blocking unencrypted cloud credentials, private SSH keys, and API tokens before entering version control.
+                Automated pre-commit hooks and CI scans blocking unencrypted cloud credentials, private SSH keys, and
+                API tokens before entering version control.
               </p>
             </article>
 
@@ -3605,7 +3643,8 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
               <span class="security-badge badge-blue">02 &bull; SAST GATE</span>
               <h3>SonarQube Code Quality</h3>
               <p>
-                Static Application Security Testing enforcing custom quality gates. Blocks merge requests exhibiting security hotspots, code smells, or low test coverage.
+                Static Application Security Testing enforcing custom quality gates. Blocks merge requests exhibiting
+                security hotspots, code smells, or low test coverage.
               </p>
             </article>
 
@@ -3613,7 +3652,8 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
               <span class="security-badge badge-purple">03 &bull; SCA SCAN</span>
               <h3>Snyk Dependency Scanner</h3>
               <p>
-                Software Composition Analysis (SCA) auditing application packages and open-source libraries for known CVEs with automated patch PRs.
+                Software Composition Analysis (SCA) auditing application packages and open-source libraries for known
+                CVEs with automated patch PRs.
               </p>
             </article>
 
@@ -3621,7 +3661,8 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
               <span class="security-badge badge-blue">04 &bull; IMAGE AUDIT</span>
               <h3>Trivy Container Scanner</h3>
               <p>
-                Scans multi-stage Docker images in CI before registry push. Fails pipeline builds on CRITICAL or HIGH severity CVEs in OS packages.
+                Scans multi-stage Docker images in CI before registry push. Fails pipeline builds on CRITICAL or HIGH
+                severity CVEs in OS packages.
               </p>
             </article>
 
@@ -3629,7 +3670,8 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
               <span class="security-badge badge-emerald">05 &bull; POLICY AS CODE</span>
               <h3>Checkov &amp; Open Policy Agent</h3>
               <p>
-                Evaluates Terraform and K8s manifests against CIS benchmarks and custom Rego policies (enforcing encryption, tags, and restricting public ingress).
+                Evaluates Terraform and K8s manifests against CIS benchmarks and custom Rego policies (enforcing
+                encryption, tags, and restricting public ingress).
               </p>
             </article>
 
@@ -3637,14 +3679,16 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
               <span class="security-badge badge-purple">06 &bull; RUNTIME MONITOR</span>
               <h3>Falco eBPF Threat Detection</h3>
               <p>
-                Kernel-level eBPF behavioral monitoring inside Kubernetes clusters, detecting unexpected shell executions, privilege escalations, and namespace drifts.
+                Kernel-level eBPF behavioral monitoring inside Kubernetes clusters, detecting unexpected shell
+                executions, privilege escalations, and namespace drifts.
               </p>
             </article>
           </div>
 
           <div class="apple-stage-hud" aria-label="Security Gate Controls">
             <div class="apple-hud-dots">
-              <button type="button" class="apple-jump-dot is-active" data-stage-jump="0" aria-label="Jump to Gate 01">01</button>
+              <button type="button" class="apple-jump-dot is-active" data-stage-jump="0"
+                aria-label="Jump to Gate 01">01</button>
               <button type="button" class="apple-jump-dot" data-stage-jump="1" aria-label="Jump to Gate 02">02</button>
               <button type="button" class="apple-jump-dot" data-stage-jump="2" aria-label="Jump to Gate 03">03</button>
               <button type="button" class="apple-jump-dot" data-stage-jump="3" aria-label="Jump to Gate 04">04</button>
@@ -3693,13 +3737,16 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
               <article class="skill-card" data-fx-spot>
                 <span class="skill-index">01</span>
                 <h3>Multi-Cloud (GCP, AWS &amp; Azure)</h3>
-                <p>Google Cloud Platform (Compute Engine, GKE, Cloud SQL, VPC, Cloud Operations) · AWS (EC2, S3, IAM, VPC, RDS, CloudWatch, EKS) · Microsoft Azure (Virtual Machines, AKS, Blob Storage, Virtual Networks, Entra ID)</p>
+                <p>Google Cloud Platform (Compute Engine, GKE, Cloud SQL, VPC, Cloud Operations) · AWS (EC2, S3, IAM,
+                  VPC, RDS, CloudWatch, EKS) · Microsoft Azure (Virtual Machines, AKS, Blob Storage, Virtual Networks,
+                  Entra ID)</p>
               </article>
 
               <article class="skill-card" data-fx-spot>
                 <span class="skill-index">02</span>
                 <h3>Generative AI &amp; AIOps</h3>
-                <p>Retrieval-Augmented Generation (RAG) · LLM Integration · Prompt Engineering · AI-assisted Troubleshooting · GCP AIOps &amp; Anomaly Detection</p>
+                <p>Retrieval-Augmented Generation (RAG) · LLM Integration · Prompt Engineering · AI-assisted
+                  Troubleshooting · GCP AIOps &amp; Anomaly Detection</p>
               </article>
             </div>
 
@@ -3707,13 +3754,15 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
               <article class="skill-card" data-fx-spot>
                 <span class="skill-index">03</span>
                 <h3>Containers &amp; Kubernetes</h3>
-                <p>Kubernetes (GKE, EKS, AKS, K3s) · Docker · Helm 3 Charts · Ingress-Nginx · Cert-Manager · Kustomize · Container-Optimized OS</p>
+                <p>Kubernetes (GKE, EKS, AKS, K3s) · Docker · Helm 3 Charts · Ingress-Nginx · Cert-Manager · Kustomize ·
+                  Container-Optimized OS</p>
               </article>
 
               <article class="skill-card" data-fx-spot>
                 <span class="skill-index">04</span>
                 <h3>CI/CD &amp; Deployment Automation</h3>
-                <p>Jenkins · GitLab CI/CD · GitHub Actions · Azure DevOps · ArgoCD GitOps · Release Automation (70% Manual Effort Reduction)</p>
+                <p>Jenkins · GitLab CI/CD · GitHub Actions · Azure DevOps · ArgoCD GitOps · Release Automation (70%
+                  Manual Effort Reduction)</p>
               </article>
             </div>
 
@@ -3721,21 +3770,25 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
               <article class="skill-card" data-fx-spot>
                 <span class="skill-index">05</span>
                 <h3>Infrastructure as Code &amp; Scripting</h3>
-                <p>Terraform (Modular Reusable Modules) · CloudFormation · Ansible · Python Automation · Bash &amp; Shell Scripting · Go · OPA Rego</p>
+                <p>Terraform (Modular Reusable Modules) · CloudFormation · Ansible · Python Automation · Bash &amp;
+                  Shell Scripting · Go · OPA Rego</p>
               </article>
 
               <article class="skill-card" data-fx-spot>
                 <span class="skill-index">06</span>
                 <h3>AppSec &amp; Observability</h3>
-                <p>SAST (SonarQube) · DAST · SCA (Snyk) · Trivy Container Audit · GCP Cloud Monitoring &amp; Logging · Prometheus · Grafana · ELK Stack</p>
+                <p>SAST (SonarQube) · DAST · SCA (Snyk) · Trivy Container Audit · GCP Cloud Monitoring &amp; Logging ·
+                  Prometheus · Grafana · ELK Stack</p>
               </article>
             </div>
           </div>
 
           <div class="apple-stage-hud" aria-label="Toolkit Controls">
             <div class="apple-hud-dots">
-              <button type="button" class="apple-jump-dot is-active" data-stage-jump="0" aria-label="Jump to Tool 01">01</button>
-              <button type="button" class="apple-jump-dot is-active" data-stage-jump="1" aria-label="Jump to Tool 02">02</button>
+              <button type="button" class="apple-jump-dot is-active" data-stage-jump="0"
+                aria-label="Jump to Tool 01">01</button>
+              <button type="button" class="apple-jump-dot is-active" data-stage-jump="1"
+                aria-label="Jump to Tool 02">02</button>
               <button type="button" class="apple-jump-dot" data-stage-jump="2" aria-label="Jump to Tool 03">03</button>
               <button type="button" class="apple-jump-dot" data-stage-jump="3" aria-label="Jump to Tool 04">04</button>
               <button type="button" class="apple-jump-dot" data-stage-jump="4" aria-label="Jump to Tool 05">05</button>
@@ -3778,129 +3831,151 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
           </div>
 
           <div class="projects-list apple-stage-viewport">
-        
-        <!-- Project 1 -->
-        <article class="project-card apple-slide" data-fx-spot>
-          <div class="card-ambient-visual ambient-scanner" aria-hidden="true">
-            <div class="ambient-grid"></div>
-            <div class="ambient-beam"></div>
-          </div>
-          <div class="project-number">01</div>
-          <div class="project-content">
-            <h3>Zero-Trust Multi-Cloud CI/CD with 7-Stage Automated Security Gates</h3>
-            <p>
-              Architected enterprise-grade CI/CD pipelines across Jenkins, GitHub Actions, and Azure DevOps integrating 7 layers of automated scanning: Gitleaks for secret detection, SonarQube for static analysis, Snyk for vulnerable packages, Checkov &amp; OPA for IaC compliance, and Trivy for container images. Configured manual approval gates and automated rollbacks on any security violation.
-            </p>
-            <div class="tags">
-              <span>Jenkins</span>
-              <span>GitHub Actions</span>
-              <span>Azure DevOps</span>
-              <span>SonarQube</span>
-              <span>Snyk</span>
-              <span>Trivy</span>
-              <span>OPA</span>
-            </div>
-          </div>
-          <a href="https://github.com/anisahmed01" target="_blank" class="project-arrow" aria-label="View Project on GitHub">↗</a>
-        </article>
 
-        <!-- Project 2 -->
-        <article class="project-card apple-slide" data-fx-spot>
-          <div class="card-ambient-visual ambient-orbits" aria-hidden="true">
-            <div class="ambient-ring"></div>
-          </div>
-          <div class="project-number">02</div>
-          <div class="project-content">
-            <h3>Multi-Cluster Kubernetes GitOps Synchronization via ArgoCD &amp; Helm</h3>
-            <p>
-              Constructed high-availability Kubernetes deployments across AWS EKS and Azure AKS using ArgoCD ApplicationSets. Managed declarative Helm chart releases, automated TLS certificate lifecycles via cert-manager, configured Ingress-Nginx controllers, and enabled zero-downtime canary rollouts based on real-time Prometheus error rates.
-            </p>
-            <div class="tags">
-              <span>ArgoCD</span>
-              <span>AWS EKS</span>
-              <span>Azure AKS</span>
-              <span>Helm 3</span>
-              <span>Cert-Manager</span>
-              <span>Canary Rollouts</span>
-            </div>
-          </div>
-          <a href="https://github.com/anisahmed01" target="_blank" class="project-arrow" aria-label="View Project on GitHub">↗</a>
-        </article>
+            <!-- Project 1 -->
+            <article class="project-card apple-slide" data-fx-spot>
+              <div class="card-ambient-visual ambient-scanner" aria-hidden="true">
+                <div class="ambient-grid"></div>
+                <div class="ambient-beam"></div>
+              </div>
+              <div class="project-number">01</div>
+              <div class="project-content">
+                <h3>Zero-Trust Multi-Cloud CI/CD with 7-Stage Automated Security Gates</h3>
+                <p>
+                  Architected enterprise-grade CI/CD pipelines across Jenkins, GitHub Actions, and Azure DevOps
+                  integrating 7 layers of automated scanning: Gitleaks for secret detection, SonarQube for static
+                  analysis, Snyk for vulnerable packages, Checkov &amp; OPA for IaC compliance, and Trivy for container
+                  images. Configured manual approval gates and automated rollbacks on any security violation.
+                </p>
+                <div class="tags">
+                  <span>Jenkins</span>
+                  <span>GitHub Actions</span>
+                  <span>Azure DevOps</span>
+                  <span>SonarQube</span>
+                  <span>Snyk</span>
+                  <span>Trivy</span>
+                  <span>OPA</span>
+                </div>
+              </div>
+              <a href="https://github.com/anisahmed01" target="_blank" class="project-arrow"
+                aria-label="View Project on GitHub">↗</a>
+            </article>
 
-        <!-- Project 3 -->
-        <article class="project-card apple-slide" data-fx-spot>
-          <div class="card-ambient-visual ambient-wave" aria-hidden="true">
-            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-          </div>
-          <div class="project-number">03</div>
-          <div class="project-content">
-            <h3>AI-Driven Automated Incident Root-Cause Triaging &amp; Harness Verification</h3>
-            <p>
-              Pioneered AI-augmented operations by integrating Harness AI and Amazon Bedrock LLMs into the platform observability pipeline. Automated log anomaly detection across Prometheus and CloudWatch alerts, generating automated incident summaries, remediation runbooks, and self-healing deployment rollbacks.
-            </p>
-            <div class="tags">
-              <span>Amazon Bedrock</span>
-              <span>Harness AI</span>
-              <span>Prometheus</span>
-              <span>CloudWatch</span>
-              <span>Python Automation</span>
-            </div>
-          </div>
-          <a href="https://github.com/anisahmed01" target="_blank" class="project-arrow" aria-label="View Project on GitHub">↗</a>
-        </article>
+            <!-- Project 2 -->
+            <article class="project-card apple-slide" data-fx-spot>
+              <div class="card-ambient-visual ambient-orbits" aria-hidden="true">
+                <div class="ambient-ring"></div>
+              </div>
+              <div class="project-number">02</div>
+              <div class="project-content">
+                <h3>Multi-Cluster Kubernetes GitOps Synchronization via ArgoCD &amp; Helm</h3>
+                <p>
+                  Constructed high-availability Kubernetes deployments across AWS EKS and Azure AKS using ArgoCD
+                  ApplicationSets. Managed declarative Helm chart releases, automated TLS certificate lifecycles via
+                  cert-manager, configured Ingress-Nginx controllers, and enabled zero-downtime canary rollouts based on
+                  real-time Prometheus error rates.
+                </p>
+                <div class="tags">
+                  <span>ArgoCD</span>
+                  <span>AWS EKS</span>
+                  <span>Azure AKS</span>
+                  <span>Helm 3</span>
+                  <span>Cert-Manager</span>
+                  <span>Canary Rollouts</span>
+                </div>
+              </div>
+              <a href="https://github.com/anisahmed01" target="_blank" class="project-arrow"
+                aria-label="View Project on GitHub">↗</a>
+            </article>
 
-        <!-- Project 4 -->
-        <article class="project-card apple-slide" data-fx-spot>
-          <div class="card-ambient-visual ambient-blueprint" aria-hidden="true"></div>
-          <div class="project-number">04</div>
-          <div class="project-content">
-            <h3>Modular Multi-Cloud Terraform Framework with OPA Policy as Code</h3>
-            <p>
-              Engineered DRY, modular Terraform infrastructure provisioning VPCs, IAM roles, and GKE/EKS/AKS clusters across GCP, AWS, and Azure. Implemented remote encrypted state handling using AWS S3 and DynamoDB distributed locks, with Checkov and Open Policy Agent (OPA) validating every plan before apply.
-            </p>
-            <div class="tags">
-              <span>Terraform</span>
-              <span>GCP</span>
-              <span>AWS</span>
-              <span>Azure</span>
-              <span>S3 Remote State</span>
-              <span>OPA Rego</span>
-            </div>
-          </div>
-          <a href="https://github.com/anisahmed01" target="_blank" class="project-arrow" aria-label="View Project on GitHub">↗</a>
-        </article>
+            <!-- Project 3 -->
+            <article class="project-card apple-slide" data-fx-spot>
+              <div class="card-ambient-visual ambient-wave" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="project-number">03</div>
+              <div class="project-content">
+                <h3>AI-Driven Automated Incident Root-Cause Triaging &amp; Harness Verification</h3>
+                <p>
+                  Pioneered AI-augmented operations by integrating Harness AI and Amazon Bedrock LLMs into the platform
+                  observability pipeline. Automated log anomaly detection across Prometheus and CloudWatch alerts,
+                  generating automated incident summaries, remediation runbooks, and self-healing deployment rollbacks.
+                </p>
+                <div class="tags">
+                  <span>Amazon Bedrock</span>
+                  <span>Harness AI</span>
+                  <span>Prometheus</span>
+                  <span>CloudWatch</span>
+                  <span>Python Automation</span>
+                </div>
+              </div>
+              <a href="https://github.com/anisahmed01" target="_blank" class="project-arrow"
+                aria-label="View Project on GitHub">↗</a>
+            </article>
 
-        <!-- Project 5 -->
-        <article class="project-card apple-slide" data-fx-spot>
-          <div class="card-ambient-visual ambient-metrics" aria-hidden="true">
-            <span></span><span></span><span></span><span></span><span></span>
-          </div>
-          <div class="project-number">05</div>
-          <div class="project-content">
-            <h3>Enterprise Observability &amp; Centralized Logging Stack</h3>
-            <p>
-              Constructed a unified telemetry stack using Prometheus, Grafana, ELK Stack (Elasticsearch), and AWS CloudWatch. Configured automated Alertmanager routing to Slack, custom PromQL SLO error budget tracking, and real-time distributed tracing.
-            </p>
-            <div class="tags">
-              <span>Prometheus</span>
-              <span>Grafana</span>
-              <span>ELK Stack</span>
-              <span>Alertmanager</span>
-              <span>CloudWatch</span>
-            </div>
-          </div>
-          <a href="https://github.com/anisahmed01" target="_blank" class="project-arrow" aria-label="View Project on GitHub">↗</a>
-        </article>
+            <!-- Project 4 -->
+            <article class="project-card apple-slide" data-fx-spot>
+              <div class="card-ambient-visual ambient-blueprint" aria-hidden="true"></div>
+              <div class="project-number">04</div>
+              <div class="project-content">
+                <h3>Modular Multi-Cloud Terraform Framework with OPA Policy as Code</h3>
+                <p>
+                  Engineered DRY, modular Terraform infrastructure provisioning VPCs, IAM roles, and GKE/EKS/AKS
+                  clusters across GCP, AWS, and Azure. Implemented remote encrypted state handling using AWS S3 and
+                  DynamoDB distributed locks, with Checkov and Open Policy Agent (OPA) validating every plan before
+                  apply.
+                </p>
+                <div class="tags">
+                  <span>Terraform</span>
+                  <span>GCP</span>
+                  <span>AWS</span>
+                  <span>Azure</span>
+                  <span>S3 Remote State</span>
+                  <span>OPA Rego</span>
+                </div>
+              </div>
+              <a href="https://github.com/anisahmed01" target="_blank" class="project-arrow"
+                aria-label="View Project on GitHub">↗</a>
+            </article>
 
+            <!-- Project 5 -->
+            <article class="project-card apple-slide" data-fx-spot>
+              <div class="card-ambient-visual ambient-metrics" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="project-number">05</div>
+              <div class="project-content">
+                <h3>Enterprise Observability &amp; Centralized Logging Stack</h3>
+                <p>
+                  Constructed a unified telemetry stack using Prometheus, Grafana, ELK Stack (Elasticsearch), and AWS
+                  CloudWatch. Configured automated Alertmanager routing to Slack, custom PromQL SLO error budget
+                  tracking, and real-time distributed tracing.
+                </p>
+                <div class="tags">
+                  <span>Prometheus</span>
+                  <span>Grafana</span>
+                  <span>ELK Stack</span>
+                  <span>Alertmanager</span>
+                  <span>CloudWatch</span>
+                </div>
+              </div>
+              <a href="https://github.com/anisahmed01" target="_blank" class="project-arrow"
+                aria-label="View Project on GitHub">↗</a>
+            </article>
           </div>
 
           <div class="apple-stage-hud" aria-label="Project Slide Controls">
             <div class="apple-hud-dots">
-              <button type="button" class="apple-jump-dot is-active" data-stage-jump="0" aria-label="Jump to Project 01">01</button>
-              <button type="button" class="apple-jump-dot" data-stage-jump="1" aria-label="Jump to Project 02">02</button>
-              <button type="button" class="apple-jump-dot" data-stage-jump="2" aria-label="Jump to Project 03">03</button>
-              <button type="button" class="apple-jump-dot" data-stage-jump="3" aria-label="Jump to Project 04">04</button>
-              <button type="button" class="apple-jump-dot" data-stage-jump="4" aria-label="Jump to Project 05">05</button>
+              <button type="button" class="apple-jump-dot is-active" data-stage-jump="0"
+                aria-label="Jump to Project 01">01</button>
+              <button type="button" class="apple-jump-dot" data-stage-jump="1"
+                aria-label="Jump to Project 02">02</button>
+              <button type="button" class="apple-jump-dot" data-stage-jump="2"
+                aria-label="Jump to Project 03">03</button>
+              <button type="button" class="apple-jump-dot" data-stage-jump="3"
+                aria-label="Jump to Project 04">04</button>
+              <button type="button" class="apple-jump-dot" data-stage-jump="4"
+                aria-label="Jump to Project 05">05</button>
             </div>
             <div class="apple-progress-track" aria-hidden="true">
               <div class="apple-progress-fill"></div>
@@ -4050,6 +4125,26 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
       </div>
     </div>
 
+    <!-- Back-to-Top Floating Button with Circular Scroll Progress Ring -->
+    <button id="backToTopBtn" class="back-to-top-btn" type="button" aria-label="Back to Top" title="Scroll to top">
+      <svg class="back-to-top-ring" viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <linearGradient id="backTopRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#54c8ff" />
+            <stop offset="50%" stop-color="#a78bfa" />
+            <stop offset="100%" stop-color="#57e6a5" />
+          </linearGradient>
+        </defs>
+        <circle class="back-to-top-track" cx="24" cy="24" r="21"></circle>
+        <circle id="backToTopCircle" class="back-to-top-progress" cx="24" cy="24" r="21"></circle>
+      </svg>
+      <svg class="back-to-top-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 19V5" />
+        <path d="M5 12l7-7 7 7" />
+      </svg>
+    </button>
+
   </main>
 
   <!-- Footer -->
@@ -4070,25 +4165,6 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
     <span>v3.5.0 &bull; <a class="footer-glass-btn" href="https://github.com/anisahmed01" target="_blank"
         rel="noopener noreferrer">GitHub ↗</a></span>
   </footer>
-
-  <!-- Back-to-Top Floating Button with Circular Scroll Progress Ring -->
-  <button id="backToTopBtn" class="back-to-top-btn" type="button" aria-label="Back to Top" title="Scroll to top">
-    <svg class="back-to-top-ring" viewBox="0 0 48 48" aria-hidden="true">
-      <defs>
-        <linearGradient id="backTopRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#54c8ff" />
-          <stop offset="50%" stop-color="#a78bfa" />
-          <stop offset="100%" stop-color="#57e6a5" />
-        </linearGradient>
-      </defs>
-      <circle class="back-to-top-track" cx="24" cy="24" r="21"></circle>
-      <circle id="backToTopCircle" class="back-to-top-progress" cx="24" cy="24" r="21"></circle>
-    </svg>
-    <svg class="back-to-top-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 19V5" />
-      <path d="M5 12l7-7 7 7" />
-    </svg>
-  </button>
 
   <!-- Interactive JavaScript Engine -->
   <script>
@@ -4120,15 +4196,15 @@ function initIntroSplash() {
   var overlay = document.getElementById('introOverlay');
   if (!overlay) return;
 
-  var badge        = overlay.querySelector('.intro-badge');
+  var badge = overlay.querySelector('.intro-badge');
   var infinityWrap = overlay.querySelector('.intro-infinity-wrap');
-  var orangePath   = document.getElementById('infinityOrangePath');
-  var glossPath    = document.getElementById('infinityGlossPath');
-  var wrap         = document.getElementById('introQuoteWrap');
-  var author       = overlay.querySelector('.intro-author');
+  var orangePath = document.getElementById('infinityOrangePath');
+  var glossPath = document.getElementById('infinityGlossPath');
+  var wrap = document.getElementById('introQuoteWrap');
+  var author = overlay.querySelector('.intro-author');
 
   /* hide everything initially */
-  [badge, wrap, author].forEach(function(el) {
+  [badge, wrap, author].forEach(function (el) {
     if (el) { el.style.opacity = '0'; el.style.transition = 'none'; }
   });
 
@@ -4136,11 +4212,11 @@ function initIntroSplash() {
 
   /* Measure & arm the synchronized SVG infinity paths */
   var infLength = 520;
-  [orangePath, glossPath].forEach(function(p) {
+  [orangePath, glossPath].forEach(function (p) {
     if (p && typeof p.getTotalLength === 'function') {
       try {
         infLength = p.getTotalLength();
-      } catch (e) {}
+      } catch (e) { }
       p.style.transition = 'none';
       p.style.strokeDasharray = infLength + ' ' + infLength;
       p.style.strokeDashoffset = String(infLength);
@@ -4193,7 +4269,7 @@ function initIntroSplash() {
   var letters = [];
   var globalIdx = 0;
 
-  lines.forEach(function(lineText) {
+  lines.forEach(function (lineText) {
     var row = document.createElement('div');
     row.style.cssText = 'display:block;white-space:nowrap;margin:2px 0;';
 
@@ -4205,9 +4281,9 @@ function initIntroSplash() {
 
       /* Scatter distance scaled safely for mobile & desktop */
       var angle = Math.random() * Math.PI * 2;
-      var dist  = Math.min(window.innerWidth || 400, 500) * (0.6 + Math.random() * 0.6);
-      var dx    = (Math.cos(angle) * dist).toFixed(0);
-      var dy    = (Math.sin(angle) * dist).toFixed(0);
+      var dist = Math.min(window.innerWidth || 400, 500) * (0.6 + Math.random() * 0.6);
+      var dx = (Math.cos(angle) * dist).toFixed(0);
+      var dy = (Math.sin(angle) * dist).toFixed(0);
 
       span.style.cssText = [
         'display:inline-block',
@@ -4232,29 +4308,29 @@ function initIntroSplash() {
   }
 
   /* Synchronized Timing: Infinity completes building at exact ASSEMBLE_END */
-  var BADGE_DELAY  = 50;
-  var FLY_START    = 150;
-  var STAGGER      = 22;
-  var FLY_DUR      = 600;
+  var BADGE_DELAY = 50;
+  var FLY_START = 150;
+  var STAGGER = 22;
+  var FLY_DUR = 600;
   var ASSEMBLE_END = FLY_START + (letters.length - 1) * STAGGER + FLY_DUR;
-  var DRAW_DUR     = ASSEMBLE_END - FLY_START;
-  var HOLD         = 1400;
-  var DISMISS      = ASSEMBLE_END + HOLD;
+  var DRAW_DUR = ASSEMBLE_END - FLY_START;
+  var HOLD = 1400;
+  var DISMISS = ASSEMBLE_END + HOLD;
 
-  requestAnimationFrame(function() {
+  requestAnimationFrame(function () {
     if (badge) {
-      setTimeout(function() {
+      setTimeout(function () {
         badge.style.transition = 'opacity 0.5s ease';
-        badge.style.opacity    = '1';
+        badge.style.opacity = '1';
       }, BADGE_DELAY);
     }
 
     /* Begin drawing Glowing Orange Glossy Infinity right when the words begin assembling */
-    setTimeout(function() {
+    setTimeout(function () {
       if (infinityWrap) {
         infinityWrap.style.opacity = '1';
       }
-      [orangePath, glossPath].forEach(function(p) {
+      [orangePath, glossPath].forEach(function (p) {
         if (p) {
           p.getBoundingClientRect(); /* flush initial dashoffset cleanly */
           p.style.transition = 'stroke-dashoffset ' + DRAW_DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
@@ -4263,36 +4339,36 @@ function initIntroSplash() {
       });
     }, FLY_START);
 
-    letters.forEach(function(span, i) {
-      setTimeout(function() {
+    letters.forEach(function (span, i) {
+      setTimeout(function () {
         span.style.transition =
           'transform ' + FLY_DUR + 'ms cubic-bezier(0.16,1,0.3,1),' +
           'opacity 380ms ease';
         span.style.transform = 'translate(0,0) scale(1)';
-        span.style.opacity   = '1';
+        span.style.opacity = '1';
       }, FLY_START + i * STAGGER);
     });
 
     if (author) {
-      setTimeout(function() {
+      setTimeout(function () {
         author.style.transition = 'opacity 0.5s ease';
-        author.style.opacity    = '1';
+        author.style.opacity = '1';
       }, ASSEMBLE_END - 200);
     }
 
     /* Synchronized Finale Glow when both Infinity and Quote finish building together */
-    setTimeout(function() {
+    setTimeout(function () {
       box.style.transition = 'filter 0.5s ease';
-      box.style.filter     = 'drop-shadow(0 0 24px rgba(84,200,255,0.5))';
+      box.style.filter = 'drop-shadow(0 0 24px rgba(84,200,255,0.5))';
       if (infinityWrap) {
         infinityWrap.classList.add('infinity-glow');
       }
     }, ASSEMBLE_END);
 
-    setTimeout(function() {
-      try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch(e) { window.scrollTo(0, 0); }
+    setTimeout(function () {
+      try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
       overlay.classList.add('fade-out');
-      setTimeout(function() { overlay.remove(); }, 650);
+      setTimeout(function () { overlay.remove(); }, 650);
     }, DISMISS);
   });
 }
@@ -5044,7 +5120,7 @@ function initVisitorAnalytics() {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }
 
   // Picture download privacy protection (blocks right-click & drag)
@@ -5237,10 +5313,6 @@ function initMasterUnifiedNavigator() {
     });
   }
 
-  window.__scrollToY = (targetY, duration = 600) => {
-    smoothScrollTo(targetY, duration);
-  };
-
   window.__scrollToTopSmooth = () => {
     syncAllNavigators('home', true);
     jumpToSection('home');
@@ -5404,50 +5476,72 @@ function initVelocityMarquee() {
   let targetSkew = 0;
   let currentSkew = 0;
   let lastTime = performance.now();
-  let isVisible = true;
+  let isVisible = false;
+  let rafId = null;
+
+  function startTicker() {
+    if (!rafId && isVisible) {
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function stopTicker() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
 
   if ('IntersectionObserver' in window) {
     const obs = new IntersectionObserver((entries) => {
-      isVisible = entries[0]?.isIntersecting ?? true;
+      isVisible = entries[0]?.isIntersecting ?? false;
+      if (isVisible) startTicker();
+      else stopTicker();
     }, { threshold: 0 });
     obs.observe(section);
+  } else {
+    isVisible = true;
+    startTicker();
   }
 
   window.addEventListener('scroll', () => {
+    if (!isVisible) return;
     const nowY = window.pageYOffset || document.documentElement.scrollTop;
     const delta = nowY - lastScrollY;
     lastScrollY = nowY;
-    velocityBoost = Math.min(3.8, velocityBoost + Math.abs(delta) * 0.045);
-    targetSkew = Math.max(-5.5, Math.min(5.5, -delta * 0.14));
+    velocityBoost = Math.min(3.5, velocityBoost + Math.abs(delta) * 0.04);
+    targetSkew = Math.max(-5, Math.min(5, -delta * 0.12));
   }, { passive: true });
 
   function tick(now) {
+    if (!isVisible) {
+      rafId = null;
+      return;
+    }
+
     const dt = Math.min(48, now - lastTime);
     lastTime = now;
 
-    if (isVisible) {
-      const speedMult = 1 + velocityBoost;
-      rows.forEach((row, idx) => {
-        offsets[idx] += dirs[idx] * baseSpeeds[idx] * speedMult * (dt / 16.67);
-        if (dirs[idx] < 0 && offsets[idx] <= -50) offsets[idx] += 50;
-        if (dirs[idx] > 0 && offsets[idx] >= 0) offsets[idx] -= 50;
-        row.style.transform = `translate3d(${offsets[idx].toFixed(3)}%, 0, 0)`;
-      });
+    const speedMult = 1 + velocityBoost;
+    rows.forEach((row, idx) => {
+      offsets[idx] += dirs[idx] * baseSpeeds[idx] * speedMult * (dt / 16.67);
+      if (dirs[idx] < 0 && offsets[idx] <= -50) offsets[idx] += 50;
+      if (dirs[idx] > 0 && offsets[idx] >= 0) offsets[idx] -= 50;
+      row.style.transform = `translate3d(${offsets[idx].toFixed(3)}%, 0, 0)`;
+    });
 
-      currentSkew += (targetSkew - currentSkew) * 0.12;
-      if (skewWrap && Math.abs(currentSkew) > 0.01) {
-        skewWrap.style.transform = `skewX(${currentSkew.toFixed(2)}deg)`;
-      } else if (skewWrap) {
-        skewWrap.style.transform = '';
-      }
+    currentSkew += (targetSkew - currentSkew) * 0.14;
+    if (skewWrap && Math.abs(currentSkew) > 0.02) {
+      skewWrap.style.transform = `skewX(${currentSkew.toFixed(2)}deg)`;
+    } else if (skewWrap && skewWrap.style.transform) {
+      skewWrap.style.transform = '';
     }
 
-    velocityBoost *= 0.92;
-    targetSkew *= 0.86;
-    requestAnimationFrame(tick);
+    velocityBoost *= 0.9;
+    targetSkew *= 0.85;
+    rafId = requestAnimationFrame(tick);
   }
-
-  requestAnimationFrame(tick);
 }
 
 // ==========================================
@@ -5488,8 +5582,7 @@ function createAppleHorizontalStage(config) {
 
   const accents = config.accents || ['#54c8ff', '#a78bfa', '#57e6a5', '#ff9f0a', '#38bdf8', '#ff7285'];
   let currentProgress = 0;
-  let targetProgress = 0;
-  let rafId = null;
+  let rafPending = false;
   let lastActiveKey = '';
 
   function getActiveConfig() {
@@ -5507,6 +5600,7 @@ function createAppleHorizontalStage(config) {
       section.querySelectorAll(sel).forEach((el) => {
         el.style.transform = '';
         el.style.opacity = '';
+        el.style.visibility = '';
         el.style.zIndex = '';
         el.style.pointerEvents = '';
         el.classList.remove('is-active-slide');
@@ -5525,44 +5619,63 @@ function createAppleHorizontalStage(config) {
 
     const pos = Math.max(0, Math.min(total - 1, p * (total - 1)));
     const slotIndex = Math.min(total - 2, Math.floor(pos));
-    const localT = pos - slotIndex;
-    const holdRatio = isMobile ? 0.24 : 0.42;
-    const rawTransition = localT <= holdRatio ? 0 : (localT - holdRatio) / (1 - holdRatio);
-    const eased = easeInOutCubic(Math.min(1, Math.max(0, rawTransition)));
+    const localPos = pos - slotIndex;
+
+    // Symmetric centered dwell plateau: every card stays locked still in [k - holdHalf, k + holdHalf]
+    const holdHalf = isMobile ? 0.22 : 0.24;
+    let eased = 0;
+    if (localPos <= holdHalf) {
+      eased = 0;
+    } else if (localPos >= (1 - holdHalf)) {
+      eased = 1;
+    } else {
+      const u = (localPos - holdHalf) / (1 - 2 * holdHalf);
+      eased = easeInOutCubic(u);
+    }
 
     const activeIdx = eased >= 0.5 ? slotIndex + 1 : slotIndex;
 
     slides.forEach((slide, i) => {
-      let x = 0;
-      let op = 0;
-      let sc = 0.94;
-      let z = 1;
-      let pe = 'none';
-
-      if (i < slotIndex) {
-        x = -104;
-        op = 0;
-      } else if (i === slotIndex) {
-        x = -104 * eased;
-        op = 1 - eased;
-        sc = 1 - 0.06 * eased;
-        z = eased < 0.5 ? 4 : 3;
-        pe = eased < 0.5 ? 'auto' : 'none';
-      } else if (i === slotIndex + 1) {
-        x = 104 * (1 - eased);
-        op = eased;
-        sc = 0.94 + 0.06 * eased;
-        z = eased >= 0.5 ? 4 : 3;
-        pe = eased >= 0.5 ? 'auto' : 'none';
-      } else {
-        x = 104;
-        op = 0;
+      if (i < slotIndex || i > slotIndex + 1) {
+        slide.style.visibility = 'hidden';
+        slide.style.opacity = '0';
+        slide.style.pointerEvents = 'none';
+        slide.style.zIndex = '1';
+        slide.classList.remove('is-active-slide');
+        return;
       }
 
-      slide.style.transform = `translate3d(${x.toFixed(2)}%, 0, 0) scale(${sc.toFixed(4)})`;
-      slide.style.opacity = op.toFixed(3);
-      slide.style.zIndex = String(z);
-      slide.style.pointerEvents = pe;
+      let x = 0;
+      let op = 1;
+      let sc = 1;
+      let z = 4;
+      let pe = 'auto';
+
+      if (i === slotIndex) {
+        x = -104 * eased;
+        op = 1 - eased;
+        sc = 1 - 0.05 * eased;
+        z = eased < 0.5 ? 4 : 3;
+        pe = eased < 0.5 ? 'auto' : 'none';
+      } else {
+        x = 104 * (1 - eased);
+        op = eased;
+        sc = 0.95 + 0.05 * eased;
+        z = eased >= 0.5 ? 4 : 3;
+        pe = eased >= 0.5 ? 'auto' : 'none';
+      }
+
+      if (op <= 0.005) {
+        slide.style.visibility = 'hidden';
+        slide.style.opacity = '0';
+        slide.style.pointerEvents = 'none';
+      } else {
+        slide.style.visibility = 'visible';
+        slide.style.transform = `translate3d(${x.toFixed(2)}%, 0, 0) scale(${sc.toFixed(4)})`;
+        slide.style.opacity = op.toFixed(3);
+        slide.style.zIndex = String(z);
+        slide.style.pointerEvents = pe;
+      }
       slide.classList.toggle('is-active-slide', i === activeIdx);
     });
 
@@ -5602,45 +5715,33 @@ function createAppleHorizontalStage(config) {
     }
   }
 
-  function updateTargetFromScroll() {
+  function syncFromScroll() {
+    rafPending = false;
     const rect = section.getBoundingClientRect();
     const scrollRange = Math.max(1, section.offsetHeight - window.innerHeight);
-    targetProgress = Math.max(0, Math.min(1, -rect.top / scrollRange));
-    if (!rafId) {
-      rafId = requestAnimationFrame(animateLoop);
-    }
+    currentProgress = Math.max(0, Math.min(1, -rect.top / scrollRange));
+    renderProgress(currentProgress);
   }
 
-  function animateLoop() {
-    const diff = targetProgress - currentProgress;
-    if (Math.abs(diff) > 0.0005) {
-      currentProgress += diff * 0.16;
-      renderProgress(currentProgress);
-      rafId = requestAnimationFrame(animateLoop);
-    } else {
-      currentProgress = targetProgress;
-      renderProgress(currentProgress);
-      rafId = null;
+  function onScroll() {
+    if (!rafPending) {
+      rafPending = true;
+      requestAnimationFrame(syncFromScroll);
     }
   }
 
   jumpDots.forEach((dot, idx) => {
     dot.addEventListener('click', (e) => {
       e.preventDefault();
-      const { isMobile, slides, isPairedDesktop } = getActiveConfig();
+      const { slides, isPairedDesktop } = getActiveConfig();
       const total = slides.length;
       const targetSlideIdx = isPairedDesktop ? Math.floor(idx / 2) : idx;
 
       const sectionTop = section.getBoundingClientRect().top + window.pageYOffset;
       const scrollRange = Math.max(1, section.offsetHeight - window.innerHeight);
-      const holdNudge = isMobile ? 0.04 : 0.1;
-      let fraction = 0;
-      if (targetSlideIdx >= total - 1) {
-        fraction = 1;
-      } else if (targetSlideIdx > 0) {
-        fraction = (targetSlideIdx + holdNudge) / (total - 1);
-      }
+      const fraction = total > 1 ? (targetSlideIdx / (total - 1)) : 0;
       const targetY = Math.round(sectionTop + scrollRange * Math.min(1, Math.max(0, fraction)));
+
       if (typeof window.__scrollToY === 'function') {
         window.__scrollToY(targetY, 550);
       } else {
@@ -5650,21 +5751,23 @@ function createAppleHorizontalStage(config) {
   });
 
   let wasMobile = window.innerWidth <= 900;
-  window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
+  let lastWidth = window.innerWidth;
+  window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', () => {
-    const nowMobile = window.innerWidth <= 900;
+    const newWidth = window.innerWidth;
+    if (newWidth === lastWidth) return;
+    lastWidth = newWidth;
+
+    const nowMobile = newWidth <= 900;
     if (nowMobile !== wasMobile && config.mobileSlideSelector) {
       clearUnusedSlideStyles([config.desktopSlideSelector, config.mobileSlideSelector]);
       wasMobile = nowMobile;
       lastActiveKey = '';
     }
-    updateTargetFromScroll();
-    renderProgress(currentProgress);
+    syncFromScroll();
   });
 
-  updateTargetFromScroll();
-  currentProgress = targetProgress;
-  renderProgress(currentProgress);
+  syncFromScroll();
 }
 
 function initAllAppleHorizontalStages() {

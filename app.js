@@ -26,15 +26,15 @@ function initIntroSplash() {
   var overlay = document.getElementById('introOverlay');
   if (!overlay) return;
 
-  var badge        = overlay.querySelector('.intro-badge');
+  var badge = overlay.querySelector('.intro-badge');
   var infinityWrap = overlay.querySelector('.intro-infinity-wrap');
-  var orangePath   = document.getElementById('infinityOrangePath');
-  var glossPath    = document.getElementById('infinityGlossPath');
-  var wrap         = document.getElementById('introQuoteWrap');
-  var author       = overlay.querySelector('.intro-author');
+  var orangePath = document.getElementById('infinityOrangePath');
+  var glossPath = document.getElementById('infinityGlossPath');
+  var wrap = document.getElementById('introQuoteWrap');
+  var author = overlay.querySelector('.intro-author');
 
   /* hide everything initially */
-  [badge, wrap, author].forEach(function(el) {
+  [badge, wrap, author].forEach(function (el) {
     if (el) { el.style.opacity = '0'; el.style.transition = 'none'; }
   });
 
@@ -42,11 +42,11 @@ function initIntroSplash() {
 
   /* Measure & arm the synchronized SVG infinity paths */
   var infLength = 520;
-  [orangePath, glossPath].forEach(function(p) {
+  [orangePath, glossPath].forEach(function (p) {
     if (p && typeof p.getTotalLength === 'function') {
       try {
         infLength = p.getTotalLength();
-      } catch (e) {}
+      } catch (e) { }
       p.style.transition = 'none';
       p.style.strokeDasharray = infLength + ' ' + infLength;
       p.style.strokeDashoffset = String(infLength);
@@ -99,7 +99,7 @@ function initIntroSplash() {
   var letters = [];
   var globalIdx = 0;
 
-  lines.forEach(function(lineText) {
+  lines.forEach(function (lineText) {
     var row = document.createElement('div');
     row.style.cssText = 'display:block;white-space:nowrap;margin:2px 0;';
 
@@ -111,9 +111,9 @@ function initIntroSplash() {
 
       /* Scatter distance scaled safely for mobile & desktop */
       var angle = Math.random() * Math.PI * 2;
-      var dist  = Math.min(window.innerWidth || 400, 500) * (0.6 + Math.random() * 0.6);
-      var dx    = (Math.cos(angle) * dist).toFixed(0);
-      var dy    = (Math.sin(angle) * dist).toFixed(0);
+      var dist = Math.min(window.innerWidth || 400, 500) * (0.6 + Math.random() * 0.6);
+      var dx = (Math.cos(angle) * dist).toFixed(0);
+      var dy = (Math.sin(angle) * dist).toFixed(0);
 
       span.style.cssText = [
         'display:inline-block',
@@ -138,29 +138,29 @@ function initIntroSplash() {
   }
 
   /* Synchronized Timing: Infinity completes building at exact ASSEMBLE_END */
-  var BADGE_DELAY  = 50;
-  var FLY_START    = 150;
-  var STAGGER      = 22;
-  var FLY_DUR      = 600;
+  var BADGE_DELAY = 50;
+  var FLY_START = 150;
+  var STAGGER = 22;
+  var FLY_DUR = 600;
   var ASSEMBLE_END = FLY_START + (letters.length - 1) * STAGGER + FLY_DUR;
-  var DRAW_DUR     = ASSEMBLE_END - FLY_START;
-  var HOLD         = 1400;
-  var DISMISS      = ASSEMBLE_END + HOLD;
+  var DRAW_DUR = ASSEMBLE_END - FLY_START;
+  var HOLD = 1400;
+  var DISMISS = ASSEMBLE_END + HOLD;
 
-  requestAnimationFrame(function() {
+  requestAnimationFrame(function () {
     if (badge) {
-      setTimeout(function() {
+      setTimeout(function () {
         badge.style.transition = 'opacity 0.5s ease';
-        badge.style.opacity    = '1';
+        badge.style.opacity = '1';
       }, BADGE_DELAY);
     }
 
     /* Begin drawing Glowing Orange Glossy Infinity right when the words begin assembling */
-    setTimeout(function() {
+    setTimeout(function () {
       if (infinityWrap) {
         infinityWrap.style.opacity = '1';
       }
-      [orangePath, glossPath].forEach(function(p) {
+      [orangePath, glossPath].forEach(function (p) {
         if (p) {
           p.getBoundingClientRect(); /* flush initial dashoffset cleanly */
           p.style.transition = 'stroke-dashoffset ' + DRAW_DUR + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
@@ -169,36 +169,36 @@ function initIntroSplash() {
       });
     }, FLY_START);
 
-    letters.forEach(function(span, i) {
-      setTimeout(function() {
+    letters.forEach(function (span, i) {
+      setTimeout(function () {
         span.style.transition =
           'transform ' + FLY_DUR + 'ms cubic-bezier(0.16,1,0.3,1),' +
           'opacity 380ms ease';
         span.style.transform = 'translate(0,0) scale(1)';
-        span.style.opacity   = '1';
+        span.style.opacity = '1';
       }, FLY_START + i * STAGGER);
     });
 
     if (author) {
-      setTimeout(function() {
+      setTimeout(function () {
         author.style.transition = 'opacity 0.5s ease';
-        author.style.opacity    = '1';
+        author.style.opacity = '1';
       }, ASSEMBLE_END - 200);
     }
 
     /* Synchronized Finale Glow when both Infinity and Quote finish building together */
-    setTimeout(function() {
+    setTimeout(function () {
       box.style.transition = 'filter 0.5s ease';
-      box.style.filter     = 'drop-shadow(0 0 24px rgba(84,200,255,0.5))';
+      box.style.filter = 'drop-shadow(0 0 24px rgba(84,200,255,0.5))';
       if (infinityWrap) {
         infinityWrap.classList.add('infinity-glow');
       }
     }, ASSEMBLE_END);
 
-    setTimeout(function() {
-      try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch(e) { window.scrollTo(0, 0); }
+    setTimeout(function () {
+      try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
       overlay.classList.add('fade-out');
-      setTimeout(function() { overlay.remove(); }, 650);
+      setTimeout(function () { overlay.remove(); }, 650);
     }, DISMISS);
   });
 }
@@ -950,7 +950,7 @@ function initVisitorAnalytics() {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }
 
   // Picture download privacy protection (blocks right-click & drag)
@@ -1143,10 +1143,6 @@ function initMasterUnifiedNavigator() {
     });
   }
 
-  window.__scrollToY = (targetY, duration = 600) => {
-    smoothScrollTo(targetY, duration);
-  };
-
   window.__scrollToTopSmooth = () => {
     syncAllNavigators('home', true);
     jumpToSection('home');
@@ -1310,50 +1306,72 @@ function initVelocityMarquee() {
   let targetSkew = 0;
   let currentSkew = 0;
   let lastTime = performance.now();
-  let isVisible = true;
+  let isVisible = false;
+  let rafId = null;
+
+  function startTicker() {
+    if (!rafId && isVisible) {
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function stopTicker() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
 
   if ('IntersectionObserver' in window) {
     const obs = new IntersectionObserver((entries) => {
-      isVisible = entries[0]?.isIntersecting ?? true;
+      isVisible = entries[0]?.isIntersecting ?? false;
+      if (isVisible) startTicker();
+      else stopTicker();
     }, { threshold: 0 });
     obs.observe(section);
+  } else {
+    isVisible = true;
+    startTicker();
   }
 
   window.addEventListener('scroll', () => {
+    if (!isVisible) return;
     const nowY = window.pageYOffset || document.documentElement.scrollTop;
     const delta = nowY - lastScrollY;
     lastScrollY = nowY;
-    velocityBoost = Math.min(3.8, velocityBoost + Math.abs(delta) * 0.045);
-    targetSkew = Math.max(-5.5, Math.min(5.5, -delta * 0.14));
+    velocityBoost = Math.min(3.5, velocityBoost + Math.abs(delta) * 0.04);
+    targetSkew = Math.max(-5, Math.min(5, -delta * 0.12));
   }, { passive: true });
 
   function tick(now) {
+    if (!isVisible) {
+      rafId = null;
+      return;
+    }
+
     const dt = Math.min(48, now - lastTime);
     lastTime = now;
 
-    if (isVisible) {
-      const speedMult = 1 + velocityBoost;
-      rows.forEach((row, idx) => {
-        offsets[idx] += dirs[idx] * baseSpeeds[idx] * speedMult * (dt / 16.67);
-        if (dirs[idx] < 0 && offsets[idx] <= -50) offsets[idx] += 50;
-        if (dirs[idx] > 0 && offsets[idx] >= 0) offsets[idx] -= 50;
-        row.style.transform = `translate3d(${offsets[idx].toFixed(3)}%, 0, 0)`;
-      });
+    const speedMult = 1 + velocityBoost;
+    rows.forEach((row, idx) => {
+      offsets[idx] += dirs[idx] * baseSpeeds[idx] * speedMult * (dt / 16.67);
+      if (dirs[idx] < 0 && offsets[idx] <= -50) offsets[idx] += 50;
+      if (dirs[idx] > 0 && offsets[idx] >= 0) offsets[idx] -= 50;
+      row.style.transform = `translate3d(${offsets[idx].toFixed(3)}%, 0, 0)`;
+    });
 
-      currentSkew += (targetSkew - currentSkew) * 0.12;
-      if (skewWrap && Math.abs(currentSkew) > 0.01) {
-        skewWrap.style.transform = `skewX(${currentSkew.toFixed(2)}deg)`;
-      } else if (skewWrap) {
-        skewWrap.style.transform = '';
-      }
+    currentSkew += (targetSkew - currentSkew) * 0.14;
+    if (skewWrap && Math.abs(currentSkew) > 0.02) {
+      skewWrap.style.transform = `skewX(${currentSkew.toFixed(2)}deg)`;
+    } else if (skewWrap && skewWrap.style.transform) {
+      skewWrap.style.transform = '';
     }
 
-    velocityBoost *= 0.92;
-    targetSkew *= 0.86;
-    requestAnimationFrame(tick);
+    velocityBoost *= 0.9;
+    targetSkew *= 0.85;
+    rafId = requestAnimationFrame(tick);
   }
-
-  requestAnimationFrame(tick);
 }
 
 // ==========================================
@@ -1394,8 +1412,7 @@ function createAppleHorizontalStage(config) {
 
   const accents = config.accents || ['#54c8ff', '#a78bfa', '#57e6a5', '#ff9f0a', '#38bdf8', '#ff7285'];
   let currentProgress = 0;
-  let targetProgress = 0;
-  let rafId = null;
+  let rafPending = false;
   let lastActiveKey = '';
 
   function getActiveConfig() {
@@ -1413,6 +1430,7 @@ function createAppleHorizontalStage(config) {
       section.querySelectorAll(sel).forEach((el) => {
         el.style.transform = '';
         el.style.opacity = '';
+        el.style.visibility = '';
         el.style.zIndex = '';
         el.style.pointerEvents = '';
         el.classList.remove('is-active-slide');
@@ -1431,44 +1449,63 @@ function createAppleHorizontalStage(config) {
 
     const pos = Math.max(0, Math.min(total - 1, p * (total - 1)));
     const slotIndex = Math.min(total - 2, Math.floor(pos));
-    const localT = pos - slotIndex;
-    const holdRatio = isMobile ? 0.24 : 0.42;
-    const rawTransition = localT <= holdRatio ? 0 : (localT - holdRatio) / (1 - holdRatio);
-    const eased = easeInOutCubic(Math.min(1, Math.max(0, rawTransition)));
+    const localPos = pos - slotIndex;
+
+    // Symmetric centered dwell plateau: every card stays locked still in [k - holdHalf, k + holdHalf]
+    const holdHalf = isMobile ? 0.22 : 0.24;
+    let eased = 0;
+    if (localPos <= holdHalf) {
+      eased = 0;
+    } else if (localPos >= (1 - holdHalf)) {
+      eased = 1;
+    } else {
+      const u = (localPos - holdHalf) / (1 - 2 * holdHalf);
+      eased = easeInOutCubic(u);
+    }
 
     const activeIdx = eased >= 0.5 ? slotIndex + 1 : slotIndex;
 
     slides.forEach((slide, i) => {
-      let x = 0;
-      let op = 0;
-      let sc = 0.94;
-      let z = 1;
-      let pe = 'none';
-
-      if (i < slotIndex) {
-        x = -104;
-        op = 0;
-      } else if (i === slotIndex) {
-        x = -104 * eased;
-        op = 1 - eased;
-        sc = 1 - 0.06 * eased;
-        z = eased < 0.5 ? 4 : 3;
-        pe = eased < 0.5 ? 'auto' : 'none';
-      } else if (i === slotIndex + 1) {
-        x = 104 * (1 - eased);
-        op = eased;
-        sc = 0.94 + 0.06 * eased;
-        z = eased >= 0.5 ? 4 : 3;
-        pe = eased >= 0.5 ? 'auto' : 'none';
-      } else {
-        x = 104;
-        op = 0;
+      if (i < slotIndex || i > slotIndex + 1) {
+        slide.style.visibility = 'hidden';
+        slide.style.opacity = '0';
+        slide.style.pointerEvents = 'none';
+        slide.style.zIndex = '1';
+        slide.classList.remove('is-active-slide');
+        return;
       }
 
-      slide.style.transform = `translate3d(${x.toFixed(2)}%, 0, 0) scale(${sc.toFixed(4)})`;
-      slide.style.opacity = op.toFixed(3);
-      slide.style.zIndex = String(z);
-      slide.style.pointerEvents = pe;
+      let x = 0;
+      let op = 1;
+      let sc = 1;
+      let z = 4;
+      let pe = 'auto';
+
+      if (i === slotIndex) {
+        x = -104 * eased;
+        op = 1 - eased;
+        sc = 1 - 0.05 * eased;
+        z = eased < 0.5 ? 4 : 3;
+        pe = eased < 0.5 ? 'auto' : 'none';
+      } else {
+        x = 104 * (1 - eased);
+        op = eased;
+        sc = 0.95 + 0.05 * eased;
+        z = eased >= 0.5 ? 4 : 3;
+        pe = eased >= 0.5 ? 'auto' : 'none';
+      }
+
+      if (op <= 0.005) {
+        slide.style.visibility = 'hidden';
+        slide.style.opacity = '0';
+        slide.style.pointerEvents = 'none';
+      } else {
+        slide.style.visibility = 'visible';
+        slide.style.transform = `translate3d(${x.toFixed(2)}%, 0, 0) scale(${sc.toFixed(4)})`;
+        slide.style.opacity = op.toFixed(3);
+        slide.style.zIndex = String(z);
+        slide.style.pointerEvents = pe;
+      }
       slide.classList.toggle('is-active-slide', i === activeIdx);
     });
 
@@ -1508,45 +1545,33 @@ function createAppleHorizontalStage(config) {
     }
   }
 
-  function updateTargetFromScroll() {
+  function syncFromScroll() {
+    rafPending = false;
     const rect = section.getBoundingClientRect();
     const scrollRange = Math.max(1, section.offsetHeight - window.innerHeight);
-    targetProgress = Math.max(0, Math.min(1, -rect.top / scrollRange));
-    if (!rafId) {
-      rafId = requestAnimationFrame(animateLoop);
-    }
+    currentProgress = Math.max(0, Math.min(1, -rect.top / scrollRange));
+    renderProgress(currentProgress);
   }
 
-  function animateLoop() {
-    const diff = targetProgress - currentProgress;
-    if (Math.abs(diff) > 0.0005) {
-      currentProgress += diff * 0.16;
-      renderProgress(currentProgress);
-      rafId = requestAnimationFrame(animateLoop);
-    } else {
-      currentProgress = targetProgress;
-      renderProgress(currentProgress);
-      rafId = null;
+  function onScroll() {
+    if (!rafPending) {
+      rafPending = true;
+      requestAnimationFrame(syncFromScroll);
     }
   }
 
   jumpDots.forEach((dot, idx) => {
     dot.addEventListener('click', (e) => {
       e.preventDefault();
-      const { isMobile, slides, isPairedDesktop } = getActiveConfig();
+      const { slides, isPairedDesktop } = getActiveConfig();
       const total = slides.length;
       const targetSlideIdx = isPairedDesktop ? Math.floor(idx / 2) : idx;
 
       const sectionTop = section.getBoundingClientRect().top + window.pageYOffset;
       const scrollRange = Math.max(1, section.offsetHeight - window.innerHeight);
-      const holdNudge = isMobile ? 0.04 : 0.1;
-      let fraction = 0;
-      if (targetSlideIdx >= total - 1) {
-        fraction = 1;
-      } else if (targetSlideIdx > 0) {
-        fraction = (targetSlideIdx + holdNudge) / (total - 1);
-      }
+      const fraction = total > 1 ? (targetSlideIdx / (total - 1)) : 0;
       const targetY = Math.round(sectionTop + scrollRange * Math.min(1, Math.max(0, fraction)));
+
       if (typeof window.__scrollToY === 'function') {
         window.__scrollToY(targetY, 550);
       } else {
@@ -1556,21 +1581,23 @@ function createAppleHorizontalStage(config) {
   });
 
   let wasMobile = window.innerWidth <= 900;
-  window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
+  let lastWidth = window.innerWidth;
+  window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', () => {
-    const nowMobile = window.innerWidth <= 900;
+    const newWidth = window.innerWidth;
+    if (newWidth === lastWidth) return;
+    lastWidth = newWidth;
+
+    const nowMobile = newWidth <= 900;
     if (nowMobile !== wasMobile && config.mobileSlideSelector) {
       clearUnusedSlideStyles([config.desktopSlideSelector, config.mobileSlideSelector]);
       wasMobile = nowMobile;
       lastActiveKey = '';
     }
-    updateTargetFromScroll();
-    renderProgress(currentProgress);
+    syncFromScroll();
   });
 
-  updateTargetFromScroll();
-  currentProgress = targetProgress;
-  renderProgress(currentProgress);
+  syncFromScroll();
 }
 
 function initAllAppleHorizontalStages() {
