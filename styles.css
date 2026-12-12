@@ -12,6 +12,12 @@
   --amber: #ffd166;
   --border: rgba(155, 177, 221, 0.15);
   --border-hover: rgba(84, 200, 255, 0.4);
+
+  /* Unified Apple Motion Tokens (Consistent across every OS & Device) */
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 240ms;
+  --dur-ui: 380ms;
+  --dur-reveal: 540ms;
 }
 
 * {
@@ -19,7 +25,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   scroll-padding-top: 85px;
 }
 
@@ -34,6 +40,7 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.6;
   overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -42,90 +49,81 @@ a {
 }
 
 /* ==========================================
-   DUAL SCROLL ANIMATION SYSTEM
-   A) Section-Level: Lateral Cinematic Glide
-   B) Subsection Cards/Boxes: 3D Perspective Glass Cascade
+   DUAL SCROLL ANIMATION SYSTEM (GPU-PURE, ZERO BLUR COST)
+   A) Section-Level: Smooth Lateral Glide
+   B) Subsection Cards/Boxes: Uniform Lift Cascade
    ========================================== */
 
 /* A) Section-Level Animation */
 .section-reveal {
   opacity: 0;
-  transform: translateX(-42px) scale(0.985);
-  filter: blur(6px);
+  transform: translate3d(-28px, 0, 0) scale(0.99);
   transition:
-    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform, filter;
+    opacity var(--dur-reveal) var(--ease-apple),
+    transform var(--dur-reveal) var(--ease-apple);
 }
 
 .section-reveal.is-visible {
   opacity: 1;
-  transform: translateX(0) scale(1);
-  filter: blur(0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .section-reveal .eyebrow {
-  letter-spacing: 5px;
-  transition: letter-spacing 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  letter-spacing: 4px;
+  transition: letter-spacing var(--dur-reveal) var(--ease-apple);
 }
 
 .section-reveal.is-visible .eyebrow {
   letter-spacing: 2px;
 }
 
-/* B) Subsection Card / Box Animation (3D Spring Pop-Up) */
+/* B) Subsection Card / Box Animation */
 .card-reveal {
   opacity: 0;
-  transform: perspective(950px) translateY(46px) rotateX(12deg) scale(0.9);
-  filter: blur(4px);
+  transform: translate3d(0, 26px, 0) scale(0.965);
   transition:
-    opacity 0.78s cubic-bezier(0.22, 1.15, 0.36, 1),
-    transform 0.78s cubic-bezier(0.22, 1.15, 0.36, 1),
-    filter 0.78s cubic-bezier(0.22, 1.15, 0.36, 1);
-  will-change: opacity, transform, filter;
+    opacity var(--dur-reveal) var(--ease-apple),
+    transform var(--dur-reveal) var(--ease-apple);
 }
 
 .card-reveal.is-visible {
   opacity: 1;
-  transform: perspective(950px) translateY(0) rotateX(0deg) scale(1);
-  filter: blur(0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
-/* After entrance completes, restore instant hover physics */
+/* After entrance completes, restore instant uniform hover physics */
 .card-reveal.is-visible.reveal-done {
   transition:
-    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.28s ease,
-    box-shadow 0.28s ease,
-    background 0.28s ease;
+    transform var(--dur-micro) var(--ease-apple),
+    border-color var(--dur-micro) var(--ease-apple),
+    box-shadow var(--dur-micro) var(--ease-apple),
+    background var(--dur-micro) var(--ease-apple);
   transition-delay: 0ms !important;
-  will-change: auto;
 }
 
-/* Stagger delays for subsection cascade */
-.stagger-1, .delay-1 { transition-delay: 60ms; }
-.stagger-2, .delay-2 { transition-delay: 160ms; }
-.stagger-3, .delay-3 { transition-delay: 260ms; }
-.stagger-4 { transition-delay: 360ms; }
-.stagger-5 { transition-delay: 460ms; }
-.stagger-6 { transition-delay: 560ms; }
+/* Tight, consistent stagger delays */
+.stagger-1, .delay-1 { transition-delay: 40ms; }
+.stagger-2, .delay-2 { transition-delay: 80ms; }
+.stagger-3, .delay-3 { transition-delay: 120ms; }
+.stagger-4 { transition-delay: 160ms; }
+.stagger-5 { transition-delay: 200ms; }
+.stagger-6 { transition-delay: 240ms; }
 
 /* ==========================================
    IPHONE LIQUID GLASS & FROSTED SYSTEM
    ========================================== */
 :root {
-  --glass-bg: rgba(14, 22, 44, 0.65);
-  --glass-bg-hover: rgba(20, 32, 62, 0.78);
+  --glass-bg: rgba(14, 22, 44, 0.78);
+  --glass-bg-hover: rgba(20, 32, 62, 0.88);
   --glass-border: rgba(255, 255, 255, 0.15);
   --glass-border-glow: rgba(84, 200, 255, 0.45);
   --glass-highlight: inset 0 1px 1px 0 rgba(255, 255, 255, 0.35);
-  --glass-shadow: 0 12px 40px -8px rgba(0, 0, 0, 0.6), 0 0 24px rgba(84, 200, 255, 0.12);
-  --glass-blur: blur(24px) saturate(190%);
+  --glass-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.55), 0 0 22px rgba(84, 200, 255, 0.12);
+  --glass-blur: blur(12px);
 }
 
 /* ==========================================
-   NAVBAR (FROSTED GLASS ISLAND)
+   NAVBAR (SINGLE-LAYER FROSTED GLASS)
    ========================================== */
 .navbar {
   position: sticky;
@@ -135,12 +133,12 @@ a {
   align-items: center;
   justify-content: space-between;
   padding: 14px max(6%, calc((100% - 1180px) / 2));
-  background: rgba(8, 13, 27, 0.72);
+  background: rgba(8, 13, 27, 0.82);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  transition: all 0.3s ease;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background var(--dur-micro) var(--ease-apple);
 }
 
 .brand {
@@ -273,11 +271,9 @@ nav.glass-nav-container {
   align-items: center;
   gap: 4px;
   padding: 4px 6px;
-  background: rgba(14, 22, 44, 0.6);
+  background: rgba(14, 22, 44, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.4), 0 8px 24px -4px rgba(0, 0, 0, 0.45);
 }
 
@@ -288,13 +284,11 @@ nav.glass-nav-container {
   left: 0;
   height: calc(100% - 8px);
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(84, 200, 255, 0.22) 0%, rgba(167, 139, 250, 0.18) 100%);
+  background: linear-gradient(135deg, rgba(84, 200, 255, 0.26) 0%, rgba(167, 139, 250, 0.22) 100%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45), 0 4px 16px rgba(84, 200, 255, 0.28), 0 0 16px rgba(167, 139, 250, 0.18);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
   pointer-events: none;
-  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), width 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  transition: transform var(--dur-ui) var(--ease-apple), width var(--dur-ui) var(--ease-apple), opacity var(--dur-micro) var(--ease-apple);
   will-change: transform, width, opacity;
   opacity: 0;
   z-index: 1;
@@ -372,6 +366,7 @@ nav a.active-link {
   width: min(1180px, 90%);
   margin: 0 auto;
   padding: 90px 0;
+  contain: layout style;
 }
 
 .eyebrow {
@@ -419,9 +414,7 @@ h1 {
   grid-column: 1 / -1;
   justify-self: center;
   margin-bottom: 4px !important;
-  backdrop-filter: blur(18px) saturate(190%);
-  -webkit-backdrop-filter: blur(18px) saturate(190%);
-  background: rgba(16, 24, 46, 0.65) !important;
+  background: linear-gradient(145deg, rgba(16, 26, 52, 0.85), rgba(10, 16, 34, 0.82)) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 6px 20px rgba(0, 0, 0, 0.35);
 }
@@ -611,9 +604,7 @@ h1 {
   position: relative;
   overflow: hidden;
   text-decoration: none;
-  backdrop-filter: blur(18px) saturate(190%);
-  -webkit-backdrop-filter: blur(18px) saturate(190%);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--dur-micro) var(--ease-apple), box-shadow var(--dur-micro) var(--ease-apple), border-color var(--dur-micro) var(--ease-apple), background var(--dur-micro) var(--ease-apple), color var(--dur-micro) var(--ease-apple);
   user-select: none;
 }
 
@@ -627,7 +618,7 @@ h1 {
   height: 100%;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
   transform: skewX(-22deg);
-  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.55s var(--ease-apple);
   pointer-events: none;
 }
 
@@ -649,13 +640,13 @@ h1 {
 
 .secondary {
   color: #f2f5ff !important;
-  background: rgba(16, 24, 46, 0.65);
+  background: linear-gradient(145deg, rgba(20, 30, 58, 0.88), rgba(12, 18, 36, 0.84));
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.4);
 }
 
 .secondary:hover {
-  background: rgba(24, 36, 68, 0.82);
+  background: rgba(24, 36, 68, 0.94);
   border-color: rgba(84, 200, 255, 0.55);
   color: var(--blue) !important;
   transform: translateY(-2px) scale(1.02);
@@ -672,13 +663,11 @@ h1 {
   font-size: 0.78rem;
   font-weight: 600;
   color: #cbd5e1 !important;
-  background: rgba(16, 24, 46, 0.65);
+  background: linear-gradient(145deg, rgba(20, 30, 58, 0.88), rgba(12, 18, 36, 0.84));
   border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
   text-decoration: none;
-  transition: all 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--dur-micro) var(--ease-apple), border-color var(--dur-micro) var(--ease-apple), box-shadow var(--dur-micro) var(--ease-apple), background var(--dur-micro) var(--ease-apple), color var(--dur-micro) var(--ease-apple);
   margin: 0 3px;
 }
 
@@ -892,10 +881,8 @@ h1 {
   padding: 28px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
-  background: linear-gradient(145deg, rgba(16, 24, 46, 0.72), rgba(12, 18, 36, 0.52));
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 8px 26px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(145deg, rgba(16, 26, 52, 0.9), rgba(10, 16, 34, 0.86));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .about-card > *,
@@ -905,7 +892,7 @@ h1 {
 }
 
 .about-card.is-visible:hover {
-  transform: perspective(950px) translateY(-6px) scale(1.015);
+  transform: translate3d(0, -5px, 0) scale(1.012);
   border-color: rgba(84, 200, 255, 0.45);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.32), 0 14px 36px rgba(8, 13, 27, 0.7), 0 0 22px rgba(84, 200, 255, 0.16);
 }
@@ -1686,10 +1673,8 @@ h1 {
   padding: 24px 20px;
   border-radius: 16px;
   border: 1px solid var(--border);
-  background: rgba(16, 24, 42, 0.75);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(145deg, rgba(16, 24, 44, 0.9), rgba(10, 16, 32, 0.86));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 10px 36px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
   align-items: center;
   justify-items: center;
@@ -1845,10 +1830,8 @@ h1 {
   padding: 20px 24px;
   border-radius: 16px;
   border: 1px solid var(--border);
-  background: rgba(16, 24, 42, 0.75);
-  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(145deg, rgba(16, 24, 44, 0.9), rgba(10, 16, 32, 0.86));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 10px 35px rgba(0, 0, 0, 0.4);
   text-align: center;
 }
 
@@ -1959,18 +1942,18 @@ h1 {
   width: 46px;
   height: 50px;
   border-radius: 16px;
-  background: rgba(14, 22, 44, 0.72);
+  background: rgba(14, 22, 44, 0.84);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgba(84, 200, 255, 0.2);
-  backdrop-filter: blur(24px) saturate(200%);
-  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.52), 0 0 18px rgba(84, 200, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 5px;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--dur-micro) var(--ease-apple), border-color var(--dur-micro) var(--ease-apple), box-shadow var(--dur-micro) var(--ease-apple);
   padding: 0;
   user-select: none;
   position: relative;
@@ -2051,15 +2034,15 @@ h1 {
   width: 236px;
   padding: 16px 14px;
   border-radius: 20px;
-  background: rgba(10, 16, 36, 0.82);
+  background: rgba(10, 16, 36, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.45), 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 32px rgba(84, 200, 255, 0.18);
-  backdrop-filter: blur(28px) saturate(210%);
-  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s;
+  transition: opacity var(--dur-ui) var(--ease-apple), transform var(--dur-ui) var(--ease-apple), visibility var(--dur-ui);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -2142,16 +2125,14 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
   right: 0;
   height: 34px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(84, 200, 255, 0.22) 0%, rgba(167, 139, 250, 0.18) 100%);
+  background: linear-gradient(135deg, rgba(84, 200, 255, 0.25) 0%, rgba(167, 139, 250, 0.22) 100%);
   border: 1px solid rgba(84, 200, 255, 0.45);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.38), 0 0 18px rgba(84, 200, 255, 0.28);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   pointer-events: none;
   z-index: 0;
   opacity: 0;
   overflow: hidden;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), height 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  transition: transform var(--dur-ui) var(--ease-apple), height var(--dur-ui) var(--ease-apple), opacity var(--dur-micro) var(--ease-apple);
   will-change: transform, height, opacity;
 }
 
@@ -2229,13 +2210,12 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
   padding: 26px 0;
   margin: 10px 0 20px;
   overflow: hidden;
+  contain: layout style paint;
   border-top: 1px solid rgba(155, 177, 221, 0.12);
   border-bottom: 1px solid rgba(155, 177, 221, 0.12);
   background:
     radial-gradient(ellipse at 50% 50%, rgba(84, 200, 255, 0.06), transparent 70%),
-    rgba(9, 14, 30, 0.65);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+    rgba(9, 14, 30, 0.78);
   mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
 }
@@ -2511,6 +2491,7 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
   width: 100%;
   padding: 76px 0 22px;
   overflow: hidden;
+  contain: layout style paint;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2629,10 +2610,10 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
   gap: 10px;
   padding: 9px 18px;
   border-radius: 999px;
-  background: rgba(14, 22, 44, 0.72);
+  background: rgba(14, 22, 44, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 8px 24px rgba(0, 0, 0, 0.35);
   font-family: 'Fira Code', ui-monospace, monospace;
   font-size: 0.85rem;
@@ -2790,10 +2771,10 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
   gap: 16px;
   padding: 11px 16px;
   border-radius: 999px;
-  background: rgba(14, 22, 44, 0.68);
+  background: rgba(14, 22, 44, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
 }
 
@@ -2814,7 +2795,7 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
   padding: 5px 10px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--dur-micro) var(--ease-apple), background var(--dur-micro) var(--ease-apple), border-color var(--dur-micro) var(--ease-apple), color var(--dur-micro) var(--ease-apple), box-shadow var(--dur-micro) var(--ease-apple);
 }
 
 .apple-jump-dot:hover {
@@ -2868,9 +2849,9 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
   padding: 0;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(12, 20, 40, 0.78);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  background: rgba(12, 20, 40, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 8px 26px rgba(0, 0, 0, 0.48);
   color: #ffffff;
   cursor: pointer;
@@ -2882,8 +2863,8 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
   justify-content: center;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(14px) scale(0.88);
-  transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  transform: translate3d(0, 14px, 0) scale(0.88);
+  transition: opacity var(--dur-ui) var(--ease-apple), transform var(--dur-ui) var(--ease-apple), border-color var(--dur-micro) var(--ease-apple), box-shadow var(--dur-micro) var(--ease-apple);
 }
 
 .back-to-top-btn.is-visible {
@@ -3101,6 +3082,27 @@ html.touch-device .side-nav-wrapper:hover .side-nav-drawer {
     bottom: 16px;
     width: 42px;
     height: 42px;
+  }
+}
+
+/* Accessibility & Low-Power Mode Smooth Fallback */
+@media (prefers-reduced-motion: reduce) {
+  .section-reveal,
+  .card-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .about-card::before,
+  .devsecops-card::before,
+  .skill-card::before,
+  .project-card::before,
+  .card-ambient-visual *,
+  .nav-glass-slider::after,
+  .side-nav-slider::after,
+  .portrait-glow {
+    animation: none !important;
   }
 }
 

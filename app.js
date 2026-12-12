@@ -1,8 +1,79 @@
 // ==========================================
-// Anis Ahmed ΓÇö DevOps Portfolio Interactive Engine
+// Anis Ahmed — DevOps Portfolio Interactive Engine
 // ==========================================
 
+// Unified Single-rAF Scroll & Geometry Hub (Zero Layout Thrashing)
+const UnifiedScrollHub = (() => {
+  const scrollTasks = [];
+  const resizeTasks = [];
+  const metrics = {
+    scrollY: 0,
+    innerW: window.innerWidth,
+    innerH: window.innerHeight,
+    maxScroll: 1
+  };
+  let rafScheduled = false;
+  let lastWidth = window.innerWidth;
+
+  function updateDimensions() {
+    metrics.innerW = window.innerWidth;
+    metrics.innerH = window.innerHeight;
+    const scrollH = Math.max(
+      document.body ? document.body.scrollHeight : 0,
+      document.documentElement ? document.documentElement.scrollHeight : 0
+    );
+    metrics.maxScroll = Math.max(1, scrollH - metrics.innerH);
+  }
+
+  function flushFrame() {
+    rafScheduled = false;
+    metrics.scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    for (let i = 0; i < scrollTasks.length; i++) {
+      scrollTasks[i](metrics);
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!rafScheduled) {
+      rafScheduled = true;
+      requestAnimationFrame(flushFrame);
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    const newWidth = window.innerWidth;
+    if (newWidth === lastWidth) return;
+    lastWidth = newWidth;
+    updateDimensions();
+    metrics.scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    for (let i = 0; i < resizeTasks.length; i++) {
+      resizeTasks[i](metrics);
+    }
+    flushFrame();
+  });
+
+  window.addEventListener('load', () => {
+    updateDimensions();
+    for (let i = 0; i < resizeTasks.length; i++) {
+      resizeTasks[i](metrics);
+    }
+    flushFrame();
+  });
+
+  return {
+    register(scrollFn, resizeFn) {
+      if (typeof scrollFn === 'function') scrollTasks.push(scrollFn);
+      if (typeof resizeFn === 'function') resizeTasks.push(resizeFn);
+    },
+    refresh: updateDimensions,
+    getMetrics() {
+      return metrics;
+    }
+  };
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
+  UnifiedScrollHub.refresh();
   initIntroSplash();
   initScrollObserver();
   initMasterUnifiedNavigator();
@@ -214,27 +285,20 @@ function initScrollObserver() {
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
         const el = entry.target;
-        if (entry.isIntersecting) {
-          el.classList.add('is-visible');
-          if (el.classList.contains('card-reveal')) {
-            clearTimeout(el._revealTimer);
-            const delayStyle = parseFloat(getComputedStyle(el).transitionDelay) || 0;
-            el._revealTimer = setTimeout(() => {
-              if (el.classList.contains('is-visible')) {
-                el.classList.add('reveal-done');
-              }
-            }, Math.round(delayStyle * 1000) + 820);
-          }
-        } else {
-          /* Re-arm animation cleanly when scrolling completely past/away so re-entry animates crisply */
-          clearTimeout(el._revealTimer);
-          el.classList.remove('is-visible', 'reveal-done');
+        el.classList.add('is-visible');
+        observer.unobserve(el);
+        if (el.classList.contains('card-reveal')) {
+          const delayStyle = parseFloat(getComputedStyle(el).transitionDelay) || 0;
+          setTimeout(() => {
+            el.classList.add('reveal-done');
+          }, Math.round(delayStyle * 1000) + 560);
         }
       });
     }, {
-      threshold: 0.06,
-      rootMargin: '20px 0px -30px 0px'
+      threshold: 0.08,
+      rootMargin: '0px 0px -24px 0px'
     });
 
     revealEls.forEach((el) => observer.observe(el));
@@ -1005,39 +1069,37 @@ function initMasterUnifiedNavigator() {
     }, { passive: true });
   });
 
-  // 1. Custom Buttery Eased Scroll Animation (Works reliably even if OS reduced motion is active)
-  function smoothScrollTo(targetY, duration = 700, onComplete) {
+  // 1. Unified Smooth Scroll Animation (Consistent 560ms curve across all controls)
+  const UNIFIED_SCROLL_MS = 560;
+
+  function smoothScrollTo(targetY, duration = UNIFIED_SCROLL_MS, onComplete) {
     if (scrollAnimFrame) cancelAnimationFrame(scrollAnimFrame);
 
     const htmlEl = document.documentElement;
-    htmlEl.style.scrollBehavior = 'auto';
-
     const startY = window.pageYOffset || htmlEl.scrollTop;
     const distance = targetY - startY;
 
     if (Math.abs(distance) < 4) {
-      htmlEl.style.scrollBehavior = '';
       if (onComplete) onComplete();
       return;
     }
 
     const startTime = performance.now();
 
-    function easeInOutQuart(t) {
-      return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     }
 
     function step(now) {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      const eased = easeInOutQuart(progress);
+      const eased = easeInOutCubic(progress);
       window.scrollTo(0, startY + distance * eased);
 
       if (progress < 1) {
         scrollAnimFrame = requestAnimationFrame(step);
       } else {
         scrollAnimFrame = null;
-        htmlEl.style.scrollBehavior = '';
         if (onComplete) onComplete();
       }
     }
@@ -1122,7 +1184,7 @@ function initMasterUnifiedNavigator() {
     isNavClicking = true;
 
     if (secId === 'home') {
-      smoothScrollTo(0, 750, () => {
+      smoothScrollTo(0, UNIFIED_SCROLL_MS, () => {
         isNavClicking = false;
       });
       return;
@@ -1138,15 +1200,29 @@ function initMasterUnifiedNavigator() {
     const isPinnedAppleStage = targetSec.classList.contains('apple-h-section');
     const offsetDelta = isPinnedAppleStage ? 0 : (navHeight - 8);
     const targetOffset = Math.max(0, targetSec.getBoundingClientRect().top + window.pageYOffset - offsetDelta);
-    smoothScrollTo(targetOffset, 750, () => {
+    smoothScrollTo(targetOffset, UNIFIED_SCROLL_MS, () => {
       isNavClicking = false;
     });
   }
+
+  window.__scrollToY = (targetY, duration = UNIFIED_SCROLL_MS) => {
+    smoothScrollTo(targetY, duration);
+  };
 
   window.__scrollToTopSmooth = () => {
     syncAllNavigators('home', true);
     jumpToSection('home');
   };
+
+  // Hero & CTA anchor links share unified 560ms glide + nav sync
+  document.querySelectorAll('.hero-actions a[href^="#"]').forEach((cta) => {
+    cta.addEventListener('click', (e) => {
+      e.preventDefault();
+      const secId = cta.getAttribute('href').replace('#', '');
+      syncAllNavigators(secId, true);
+      jumpToSection(secId);
+    });
+  });
 
   // 6. Header Links: Click Handlers (Glides cleanly from current active link to clicked link)
   headerLinks.forEach((link) => {
@@ -1226,31 +1302,42 @@ function initMasterUnifiedNavigator() {
     });
   }
 
-  // 9. Checkpoint Scroll Position Detection (Zero Gaps)
-  function detectActiveSection() {
+  // 9. Checkpoint Scroll Position Detection (Cached Offsets, Zero Layout Thrashing)
+  const sectionOffsets = {};
+
+  function cacheSectionOffsets() {
+    const curY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    SECTIONS.forEach((id) => {
+      if (id === 'home') return;
+      const el = document.getElementById(id);
+      if (el) {
+        sectionOffsets[id] = el.getBoundingClientRect().top + curY;
+      }
+    });
+  }
+
+  function detectActiveSection(metrics) {
     if (isNavClicking) return;
 
-    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+    const m = metrics || UnifiedScrollHub.getMetrics();
+    const scrollY = m.scrollY;
 
     if (scrollY < 220) {
       if (currentActiveSection !== 'home') syncAllNavigators('home');
       return;
     }
 
-    if ((window.innerHeight + scrollY) >= (document.documentElement.scrollHeight - 60)) {
+    if (scrollY >= (m.maxScroll - 60)) {
       if (currentActiveSection !== 'contact') syncAllNavigators('contact');
       return;
     }
 
-    const checkpoint = window.innerHeight * 0.35;
+    const checkpointY = scrollY + m.innerH * 0.35;
     let activeId = 'about';
 
     for (const id of SECTIONS) {
       if (id === 'home') continue;
-      const el = document.getElementById(id);
-      if (!el) continue;
-      const rect = el.getBoundingClientRect();
-      if (rect.top <= checkpoint) {
+      if (sectionOffsets[id] !== undefined && sectionOffsets[id] <= checkpointY) {
         activeId = id;
       }
     }
@@ -1260,10 +1347,23 @@ function initMasterUnifiedNavigator() {
     }
   }
 
-  window.addEventListener('scroll', detectActiveSection, { passive: true });
+  cacheSectionOffsets();
+  UnifiedScrollHub.register(
+    (m) => detectActiveSection(m),
+    () => {
+      cacheSectionOffsets();
+      if (currentActiveSection !== 'home') {
+        const activeLink = document.querySelector(`.glass-nav-container a[href="#${currentActiveSection}"]`);
+        if (activeLink) moveSliderToLink(activeLink, false);
+      }
+      const activeSide = document.querySelector(`.side-nav-item[href="#${currentActiveSection}"]`);
+      if (activeSide) moveSideSliderToItem(activeSide);
+    }
+  );
 
   // Initial Sync on Page Load
   setTimeout(() => {
+    cacheSectionOffsets();
     detectActiveSection();
     if (currentActiveSection !== 'home') {
       const activeLink = document.querySelector(`.glass-nav-container a[href="#${currentActiveSection}"]`);
@@ -1272,15 +1372,6 @@ function initMasterUnifiedNavigator() {
     const activeSide = document.querySelector(`.side-nav-item[href="#${currentActiveSection}"]`);
     if (activeSide) moveSideSliderToItem(activeSide);
   }, 180);
-
-  window.addEventListener('resize', () => {
-    if (currentActiveSection !== 'home') {
-      const activeLink = document.querySelector(`.glass-nav-container a[href="#${currentActiveSection}"]`);
-      if (activeLink) moveSliderToLink(activeLink, false);
-    }
-    const activeSide = document.querySelector(`.side-nav-item[href="#${currentActiveSection}"]`);
-    if (activeSide) moveSideSliderToItem(activeSide);
-  });
 }
 
 // ==========================================
@@ -1301,7 +1392,7 @@ function initVelocityMarquee() {
   const baseSpeeds = rows.map((row) => parseFloat(row.getAttribute('data-speed') || '0.022'));
   const dirs = rows.map((row) => parseFloat(row.getAttribute('data-dir') || '-1'));
 
-  let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
+  let lastScrollY = UnifiedScrollHub.getMetrics().scrollY;
   let velocityBoost = 0;
   let targetSkew = 0;
   let currentSkew = 0;
@@ -1335,14 +1426,13 @@ function initVelocityMarquee() {
     startTicker();
   }
 
-  window.addEventListener('scroll', () => {
+  UnifiedScrollHub.register((m) => {
     if (!isVisible) return;
-    const nowY = window.pageYOffset || document.documentElement.scrollTop;
-    const delta = nowY - lastScrollY;
-    lastScrollY = nowY;
+    const delta = m.scrollY - lastScrollY;
+    lastScrollY = m.scrollY;
     velocityBoost = Math.min(3.5, velocityBoost + Math.abs(delta) * 0.04);
     targetSkew = Math.max(-5, Math.min(5, -delta * 0.12));
-  }, { passive: true });
+  });
 
   function tick(now) {
     if (!isVisible) {
@@ -1412,8 +1502,10 @@ function createAppleHorizontalStage(config) {
 
   const accents = config.accents || ['#54c8ff', '#a78bfa', '#57e6a5', '#ff9f0a', '#38bdf8', '#ff7285'];
   let currentProgress = 0;
-  let rafPending = false;
   let lastActiveKey = '';
+  let cachedTop = 0;
+  let cachedRange = 1;
+  let wasMobile = window.innerWidth <= 900;
 
   function getActiveConfig() {
     const isMobile = window.innerWidth <= 900;
@@ -1436,6 +1528,12 @@ function createAppleHorizontalStage(config) {
         el.classList.remove('is-active-slide');
       });
     });
+  }
+
+  function measureStage() {
+    const curY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    cachedTop = section.getBoundingClientRect().top + curY;
+    cachedRange = Math.max(1, section.offsetHeight - window.innerHeight);
   }
 
   function easeInOutCubic(t) {
@@ -1545,59 +1643,50 @@ function createAppleHorizontalStage(config) {
     }
   }
 
-  function syncFromScroll() {
-    rafPending = false;
-    const rect = section.getBoundingClientRect();
-    const scrollRange = Math.max(1, section.offsetHeight - window.innerHeight);
-    currentProgress = Math.max(0, Math.min(1, -rect.top / scrollRange));
+  function syncFromMetrics(m) {
+    const scrollY = m ? m.scrollY : (window.pageYOffset || document.documentElement.scrollTop || 0);
+    const nextProgress = Math.max(0, Math.min(1, (scrollY - cachedTop) / cachedRange));
+    if (Math.abs(nextProgress - currentProgress) < 0.0002 && lastActiveKey !== '') return;
+    currentProgress = nextProgress;
     renderProgress(currentProgress);
-  }
-
-  function onScroll() {
-    if (!rafPending) {
-      rafPending = true;
-      requestAnimationFrame(syncFromScroll);
-    }
   }
 
   jumpDots.forEach((dot, idx) => {
     dot.addEventListener('click', (e) => {
       e.preventDefault();
+      measureStage();
       const { slides, isPairedDesktop } = getActiveConfig();
       const total = slides.length;
       const targetSlideIdx = isPairedDesktop ? Math.floor(idx / 2) : idx;
 
-      const sectionTop = section.getBoundingClientRect().top + window.pageYOffset;
-      const scrollRange = Math.max(1, section.offsetHeight - window.innerHeight);
       const fraction = total > 1 ? (targetSlideIdx / (total - 1)) : 0;
-      const targetY = Math.round(sectionTop + scrollRange * Math.min(1, Math.max(0, fraction)));
+      const targetY = Math.round(cachedTop + cachedRange * Math.min(1, Math.max(0, fraction)));
 
       if (typeof window.__scrollToY === 'function') {
-        window.__scrollToY(targetY, 550);
+        window.__scrollToY(targetY);
       } else {
         window.scrollTo({ top: targetY, behavior: 'smooth' });
       }
     });
   });
 
-  let wasMobile = window.innerWidth <= 900;
-  let lastWidth = window.innerWidth;
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', () => {
-    const newWidth = window.innerWidth;
-    if (newWidth === lastWidth) return;
-    lastWidth = newWidth;
+  measureStage();
+  syncFromMetrics(UnifiedScrollHub.getMetrics());
 
-    const nowMobile = newWidth <= 900;
-    if (nowMobile !== wasMobile && config.mobileSlideSelector) {
-      clearUnusedSlideStyles([config.desktopSlideSelector, config.mobileSlideSelector]);
-      wasMobile = nowMobile;
-      lastActiveKey = '';
+  UnifiedScrollHub.register(
+    (m) => syncFromMetrics(m),
+    (m) => {
+      const nowMobile = m.innerW <= 900;
+      if (nowMobile !== wasMobile && config.mobileSlideSelector) {
+        clearUnusedSlideStyles([config.desktopSlideSelector, config.mobileSlideSelector]);
+        wasMobile = nowMobile;
+        lastActiveKey = '';
+      }
+      measureStage();
+      currentProgress = -1;
+      syncFromMetrics(m);
     }
-    syncFromScroll();
-  });
-
-  syncFromScroll();
+  );
 }
 
 function initAllAppleHorizontalStages() {
@@ -1635,24 +1724,14 @@ function initBackToTopRing() {
   ringCircle.style.strokeDasharray = `${circumference}`;
   ringCircle.style.strokeDashoffset = `${circumference}`;
 
-  let rafPending = false;
-
-  function syncRing() {
-    rafPending = false;
-    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
-
+  function syncRing(m) {
+    const metrics = m || UnifiedScrollHub.getMetrics();
+    const progress = Math.max(0, Math.min(1, metrics.scrollY / metrics.maxScroll));
     ringCircle.style.strokeDashoffset = (circumference * (1 - progress)).toFixed(2);
-    btn.classList.toggle('is-visible', scrollY > 160);
+    btn.classList.toggle('is-visible', metrics.scrollY > 160);
   }
 
-  window.addEventListener('scroll', () => {
-    if (!rafPending) {
-      rafPending = true;
-      requestAnimationFrame(syncRing);
-    }
-  }, { passive: true });
+  UnifiedScrollHub.register((m) => syncRing(m), (m) => syncRing(m));
 
   btn.addEventListener('click', (e) => {
     e.preventDefault();
