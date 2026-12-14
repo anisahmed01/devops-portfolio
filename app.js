@@ -1488,180 +1488,111 @@ function initCardSpotlight() {
 }
 
 // ==========================================
-// 9. UNIFIED APPLE-STYLE STICKY HORIZONTAL ENGINE
-//    Drives #devsecops, #skills (2x2 desktop / 1x1 mobile), and #projects
+// 9. UNIFIED APPLE-STYLE HORIZONTAL CONVEYOR ENGINE
+//    Linear 1:1 scroll-linked track across #devsecops, #skills, and #projects
 // ==========================================
 function createAppleHorizontalStage(config) {
   const section = document.getElementById(config.id);
   if (!section) return;
 
+  const stage = section.querySelector('.apple-sticky-stage');
+  const viewport = section.querySelector('.apple-stage-viewport');
+  const track = section.querySelector('.apple-track');
+  const slides = track ? Array.from(track.children) : [];
   const bgLayers = Array.from(section.querySelectorAll('[data-stage-bg]'));
   const jumpDots = Array.from(section.querySelectorAll('.apple-jump-dot'));
   const counterText = section.querySelector('.apple-counter-text');
   const progressFill = section.querySelector('.apple-progress-fill');
 
+  if (!stage || !viewport || !track || !slides.length) return;
+
   const accents = config.accents || ['#54c8ff', '#a78bfa', '#57e6a5', '#ff9f0a', '#38bdf8', '#ff7285'];
-  let currentProgress = 0;
-  let lastActiveKey = '';
-  let cachedTop = 0;
-  let cachedRange = 1;
-  let wasMobile = window.innerWidth <= 900;
+  let maxShift = 0;
+  let lastProgress = -1;
+  let lastShift = -1;
+  let lastActiveIdx = -1;
 
-  function getActiveConfig() {
-    const isMobile = window.innerWidth <= 900;
-    const selector = (isMobile && config.mobileSlideSelector)
-      ? config.mobileSlideSelector
-      : config.desktopSlideSelector;
-    const slides = Array.from(section.querySelectorAll(selector));
-    const isPairedDesktop = Boolean(!isMobile && config.pairedDesktop);
-    return { isMobile, slides, isPairedDesktop };
+  function measureTrack() {
+    maxShift = Math.max(0, track.scrollWidth - viewport.clientWidth);
   }
 
-  function clearUnusedSlideStyles(allSelectors) {
-    allSelectors.forEach((sel) => {
-      section.querySelectorAll(sel).forEach((el) => {
-        el.style.transform = '';
-        el.style.opacity = '';
-        el.style.visibility = '';
-        el.style.zIndex = '';
-        el.style.pointerEvents = '';
-        el.classList.remove('is-active-slide');
-      });
-    });
+  function formatTwoDigits(n) {
+    return n < 10 ? `0${n}` : `${n}`;
   }
 
-  function measureStage() {
-    const curY = window.pageYOffset || document.documentElement.scrollTop || 0;
-    cachedTop = section.getBoundingClientRect().top + curY;
-    cachedRange = Math.max(1, section.offsetHeight - window.innerHeight);
-  }
+  function applyActiveState(activeIdx) {
+    if (activeIdx === lastActiveIdx) return;
+    lastActiveIdx = activeIdx;
 
-  function easeInOutCubic(t) {
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  }
-
-  function renderProgress(p) {
-    const { isMobile, slides, isPairedDesktop } = getActiveConfig();
     const total = slides.length;
-    if (total < 2) return;
-
-    const pos = Math.max(0, Math.min(total - 1, p * (total - 1)));
-    const slotIndex = Math.min(total - 2, Math.floor(pos));
-    const localPos = pos - slotIndex;
-
-    // Symmetric centered dwell plateau: every card stays locked still in [k - holdHalf, k + holdHalf]
-    const holdHalf = isMobile ? 0.22 : 0.24;
-    let eased = 0;
-    if (localPos <= holdHalf) {
-      eased = 0;
-    } else if (localPos >= (1 - holdHalf)) {
-      eased = 1;
-    } else {
-      const u = (localPos - holdHalf) / (1 - 2 * holdHalf);
-      eased = easeInOutCubic(u);
-    }
-
-    const activeIdx = eased >= 0.5 ? slotIndex + 1 : slotIndex;
+    const accent = accents[activeIdx % accents.length];
+    section.style.setProperty('--stage-accent', accent);
 
     slides.forEach((slide, i) => {
-      if (i < slotIndex || i > slotIndex + 1) {
-        slide.style.visibility = 'hidden';
-        slide.style.opacity = '0';
-        slide.style.pointerEvents = 'none';
-        slide.style.zIndex = '1';
-        slide.classList.remove('is-active-slide');
-        return;
-      }
-
-      let x = 0;
-      let op = 1;
-      let sc = 1;
-      let z = 4;
-      let pe = 'auto';
-
-      if (i === slotIndex) {
-        x = -104 * eased;
-        op = 1 - eased;
-        sc = 1 - 0.05 * eased;
-        z = eased < 0.5 ? 4 : 3;
-        pe = eased < 0.5 ? 'auto' : 'none';
-      } else {
-        x = 104 * (1 - eased);
-        op = eased;
-        sc = 0.95 + 0.05 * eased;
-        z = eased >= 0.5 ? 4 : 3;
-        pe = eased >= 0.5 ? 'auto' : 'none';
-      }
-
-      if (op <= 0.005) {
-        slide.style.visibility = 'hidden';
-        slide.style.opacity = '0';
-        slide.style.pointerEvents = 'none';
-      } else {
-        slide.style.visibility = 'visible';
-        slide.style.transform = `translate3d(${x.toFixed(2)}%, 0, 0) scale(${sc.toFixed(4)})`;
-        slide.style.opacity = op.toFixed(3);
-        slide.style.zIndex = String(z);
-        slide.style.pointerEvents = pe;
-      }
       slide.classList.toggle('is-active-slide', i === activeIdx);
     });
 
     bgLayers.forEach((bg, i) => {
-      let bgOp = 0;
-      if (i === slotIndex) bgOp = 1 - eased;
-      else if (i === slotIndex + 1) bgOp = eased;
-      bg.style.opacity = bgOp.toFixed(3);
+      bg.style.opacity = i === activeIdx ? '1' : '0';
     });
 
-    if (progressFill) {
-      progressFill.style.transform = `scaleX(${Math.max(0.05, p).toFixed(4)})`;
+    if (counterText) {
+      counterText.textContent = `${formatTwoDigits(activeIdx + 1)} / ${formatTwoDigits(total)}`;
     }
 
-    const activeKey = `${activeIdx}-${isPairedDesktop ? 'pair' : 'single'}`;
-    if (activeKey !== lastActiveKey) {
-      lastActiveKey = activeKey;
-      const accent = accents[activeIdx % accents.length];
-      section.style.setProperty('--stage-accent', accent);
-
-      if (counterText) {
-        if (isPairedDesktop) {
-          const startNum = activeIdx * 2 + 1;
-          const endNum = Math.min(6, startNum + 1);
-          counterText.textContent = `0${startNum}–0${endNum} / 06`;
-        } else {
-          counterText.textContent = `0${activeIdx + 1} / 0${total}`;
-        }
-      }
-
-      jumpDots.forEach((dot, idx) => {
-        const isDotActive = isPairedDesktop
-          ? (Math.floor(idx / 2) === activeIdx)
-          : (idx === activeIdx);
-        dot.classList.toggle('is-active', isDotActive);
-      });
-    }
+    jumpDots.forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === activeIdx);
+    });
   }
 
-  function syncFromMetrics(m) {
-    const scrollY = m ? m.scrollY : (window.pageYOffset || document.documentElement.scrollTop || 0);
-    const nextProgress = Math.max(0, Math.min(1, (scrollY - cachedTop) / cachedRange));
-    if (Math.abs(nextProgress - currentProgress) < 0.0002 && lastActiveKey !== '') return;
-    currentProgress = nextProgress;
-    renderProgress(currentProgress);
+  function renderAtProgress(p, force) {
+    const clamped = Math.max(0, Math.min(1, p));
+    const total = slides.length;
+    const shift = clamped * maxShift;
+
+    if (force || Math.abs(shift - lastShift) >= 0.25) {
+      lastShift = shift;
+      track.style.transform = `translate3d(${(-shift).toFixed(1)}px, 0, 0)`;
+    }
+
+    if (progressFill && (force || Math.abs(clamped - lastProgress) >= 0.001)) {
+      progressFill.style.transform = `scaleX(${Math.max(0.04, clamped).toFixed(4)})`;
+    }
+
+    lastProgress = clamped;
+
+    const activeIdx = clamped >= 0.995
+      ? total - 1
+      : Math.min(total - 1, Math.floor(clamped * total));
+    applyActiveState(activeIdx);
+  }
+
+  function syncFromDom(force) {
+    const rect = section.getBoundingClientRect();
+    const stageH = stage.offsetHeight || window.innerHeight || 1;
+    const scrollRange = Math.max(1, section.offsetHeight - stageH);
+    const nextProgress = Math.max(0, Math.min(1, -rect.top / scrollRange));
+
+    if (!force && Math.abs(nextProgress - lastProgress) < 0.0004 && lastActiveIdx !== -1) return;
+    renderAtProgress(nextProgress, Boolean(force));
   }
 
   jumpDots.forEach((dot, idx) => {
     dot.addEventListener('click', (e) => {
       e.preventDefault();
-      measureStage();
-      const { slides, isPairedDesktop } = getActiveConfig();
+      measureTrack();
       const total = slides.length;
-      const targetSlideIdx = isPairedDesktop ? Math.floor(idx / 2) : idx;
+      const curY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      const sectionTop = section.getBoundingClientRect().top + curY;
+      const stageH = stage.offsetHeight || window.innerHeight || 1;
+      const scrollRange = Math.max(1, section.offsetHeight - stageH);
 
-      const fraction = total > 1 ? (targetSlideIdx / (total - 1)) : 0;
-      const targetY = Math.round(cachedTop + cachedRange * Math.min(1, Math.max(0, fraction)));
+      let targetFrac = 0;
+      if (idx === 0) targetFrac = 0;
+      else if (idx >= total - 1) targetFrac = 1;
+      else targetFrac = (idx + 0.45) / total;
 
+      const targetY = Math.round(sectionTop + scrollRange * targetFrac);
       if (typeof window.__scrollToY === 'function') {
         window.__scrollToY(targetY);
       } else {
@@ -1670,21 +1601,21 @@ function createAppleHorizontalStage(config) {
     });
   });
 
-  measureStage();
-  syncFromMetrics(UnifiedScrollHub.getMetrics());
+  measureTrack();
+  syncFromDom(true);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      measureTrack();
+      syncFromDom(true);
+    });
+  }
 
   UnifiedScrollHub.register(
-    (m) => syncFromMetrics(m),
-    (m) => {
-      const nowMobile = m.innerW <= 900;
-      if (nowMobile !== wasMobile && config.mobileSlideSelector) {
-        clearUnusedSlideStyles([config.desktopSlideSelector, config.mobileSlideSelector]);
-        wasMobile = nowMobile;
-        lastActiveKey = '';
-      }
-      measureStage();
-      currentProgress = -1;
-      syncFromMetrics(m);
+    () => syncFromDom(false),
+    () => {
+      measureTrack();
+      syncFromDom(true);
     }
   );
 }
@@ -1692,21 +1623,16 @@ function createAppleHorizontalStage(config) {
 function initAllAppleHorizontalStages() {
   createAppleHorizontalStage({
     id: 'devsecops',
-    desktopSlideSelector: '.devsecops-card',
     accents: ['#ff7285', '#54c8ff', '#a78bfa', '#38bdf8', '#57e6a5', '#c084fc']
   });
 
   createAppleHorizontalStage({
     id: 'skills',
-    desktopSlideSelector: '.skill-pair-slide',
-    mobileSlideSelector: '.skill-card',
-    pairedDesktop: true,
     accents: ['#54c8ff', '#a78bfa', '#57e6a5', '#38bdf8', '#ff9f0a', '#ff7285']
   });
 
   createAppleHorizontalStage({
     id: 'projects',
-    desktopSlideSelector: '.project-card',
     accents: ['#54c8ff', '#a78bfa', '#57e6a5', '#ff9f0a', '#38bdf8']
   });
 }

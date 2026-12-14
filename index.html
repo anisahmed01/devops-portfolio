@@ -69,7 +69,7 @@
     overflow: hidden;
   }
 </style>
-  <link rel="stylesheet" href="styles.css?v=5.1.0">
+  <link rel="stylesheet" href="styles.css?v=5.2.0">
   <!-- Structured Data: Schema.org (Google Knowledge Graph & Rich Snippets) -->
   <script type="application/ld+json">
   {
@@ -542,7 +542,8 @@
           </div>
 
           <div class="devsecops-grid apple-stage-viewport">
-            <article class="devsecops-card apple-slide" data-fx-spot>
+            <div class="apple-track">
+              <article class="devsecops-card apple-slide" data-fx-spot>
               <span class="security-badge badge-red">01 &bull; PRE-COMMIT</span>
               <h3>Gitleaks &amp; Git-Secrets</h3>
               <p>
@@ -595,6 +596,7 @@
                 executions, privilege escalations, and namespace drifts.
               </p>
             </article>
+            </div>
           </div>
 
           <div class="apple-stage-hud" aria-label="Security Gate Controls">
@@ -640,13 +642,13 @@
 
             <div class="apple-counter-pill" aria-live="polite">
               <span class="apple-counter-dot" aria-hidden="true"></span>
-              <span class="apple-counter-text">01–02 / 06</span>
+              <span class="apple-counter-text">01 / 06</span>
             </div>
           </div>
 
           <div class="skills-grid apple-stage-viewport">
-            <div class="skill-pair-slide apple-slide">
-              <article class="skill-card" data-fx-spot>
+            <div class="apple-track">
+              <article class="skill-card apple-slide" data-fx-spot>
                 <span class="skill-index">01</span>
                 <h3>Multi-Cloud (GCP, AWS &amp; Azure)</h3>
                 <p>Google Cloud Platform (Compute Engine, GKE, Cloud SQL, VPC, Cloud Operations) · AWS (EC2, S3, IAM,
@@ -654,39 +656,35 @@
                   Entra ID)</p>
               </article>
 
-              <article class="skill-card" data-fx-spot>
+              <article class="skill-card apple-slide" data-fx-spot>
                 <span class="skill-index">02</span>
                 <h3>Generative AI &amp; AIOps</h3>
                 <p>Retrieval-Augmented Generation (RAG) · LLM Integration · Prompt Engineering · AI-assisted
                   Troubleshooting · GCP AIOps &amp; Anomaly Detection</p>
               </article>
-            </div>
 
-            <div class="skill-pair-slide apple-slide">
-              <article class="skill-card" data-fx-spot>
+              <article class="skill-card apple-slide" data-fx-spot>
                 <span class="skill-index">03</span>
                 <h3>Containers &amp; Kubernetes</h3>
                 <p>Kubernetes (GKE, EKS, AKS, K3s) · Docker · Helm 3 Charts · Ingress-Nginx · Cert-Manager · Kustomize ·
                   Container-Optimized OS</p>
               </article>
 
-              <article class="skill-card" data-fx-spot>
+              <article class="skill-card apple-slide" data-fx-spot>
                 <span class="skill-index">04</span>
                 <h3>CI/CD &amp; Deployment Automation</h3>
                 <p>Jenkins · GitLab CI/CD · GitHub Actions · Azure DevOps · ArgoCD GitOps · Release Automation (70%
                   Manual Effort Reduction)</p>
               </article>
-            </div>
 
-            <div class="skill-pair-slide apple-slide">
-              <article class="skill-card" data-fx-spot>
+              <article class="skill-card apple-slide" data-fx-spot>
                 <span class="skill-index">05</span>
                 <h3>Infrastructure as Code &amp; Scripting</h3>
                 <p>Terraform (Modular Reusable Modules) · CloudFormation · Ansible · Python Automation · Bash &amp;
                   Shell Scripting · Go · OPA Rego</p>
               </article>
 
-              <article class="skill-card" data-fx-spot>
+              <article class="skill-card apple-slide" data-fx-spot>
                 <span class="skill-index">06</span>
                 <h3>AppSec &amp; Observability</h3>
                 <p>SAST (SonarQube) · DAST · SCA (Snyk) · Trivy Container Audit · GCP Cloud Monitoring &amp; Logging ·
@@ -699,8 +697,7 @@
             <div class="apple-hud-dots">
               <button type="button" class="apple-jump-dot is-active" data-stage-jump="0"
                 aria-label="Jump to Tool 01">01</button>
-              <button type="button" class="apple-jump-dot is-active" data-stage-jump="1"
-                aria-label="Jump to Tool 02">02</button>
+              <button type="button" class="apple-jump-dot" data-stage-jump="1" aria-label="Jump to Tool 02">02</button>
               <button type="button" class="apple-jump-dot" data-stage-jump="2" aria-label="Jump to Tool 03">03</button>
               <button type="button" class="apple-jump-dot" data-stage-jump="3" aria-label="Jump to Tool 04">04</button>
               <button type="button" class="apple-jump-dot" data-stage-jump="4" aria-label="Jump to Tool 05">05</button>
@@ -743,6 +740,7 @@
           </div>
 
           <div class="projects-list apple-stage-viewport">
+            <div class="apple-track">
 
             <!-- Project 1 -->
             <article class="project-card apple-slide" data-fx-spot>
@@ -874,6 +872,7 @@
               <a href="https://github.com/anisahmed01" target="_blank" class="project-arrow"
                 aria-label="View Project on GitHub">↗</a>
             </article>
+            </div>
           </div>
 
           <div class="apple-stage-hud" aria-label="Project Slide Controls">
@@ -1079,7 +1078,7 @@
   </footer>
 
   <!-- Interactive JavaScript Engine -->
-  <script src="app.js?v=5.1.0" defer></script>
+  <script src="app.js?v=5.2.0" defer></script>
 </body>
 
 </html>
